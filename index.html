@@ -52,6 +52,39 @@ body.portal-locked>header,body.portal-locked>main{display:none}
 
 .property-link{display:inline-flex;align-items:center;gap:6px;color:var(--green);font-weight:700;font-size:13px;text-decoration:underline;text-underline-offset:3px}
 .choice-status{font-size:11px;color:var(--muted);margin-top:8px}
+
+/* Editorial travel-magazine homepage */
+:root{--ink:#202a27;--muted:#69736e;--paper:#f5f2eb;--card:#fff;--line:#e6e0d5;--green:#294f43;--green2:#e8eee8;--sand:#e9dfcf;--gold:#b18b5c;--shadow:0 18px 45px #1b2c2515}
+body{background:#f5f2eb}
+.hero{min-height:540px;padding:30px clamp(22px,6vw,88px) 58px;background-image:linear-gradient(90deg,#101f1dcc 0%,#1429238c 46%,#14292318 100%),url('https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=2200&q=90');background-position:center 52%;position:relative}
+.hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:110px;background:linear-gradient(transparent,#14231e35);pointer-events:none}
+.hero .topline,.hero>div:last-child{position:relative;z-index:1}
+.brand{font-size:11px;letter-spacing:.2em}
+.hero h1{font-size:clamp(52px,8vw,100px);line-height:.91;max-width:850px;letter-spacing:-.055em;margin:60px 0 20px}
+.hero p{font:clamp(17px,1.8vw,21px)/1.5 Georgia,serif;max-width:520px;color:#f3f0e9}
+.hero-bottom{margin-top:28px}.pill{border-color:#ffffff65;background:#172b2440;padding:9px 15px;font-size:12px;letter-spacing:.04em}
+.rank-trigger{border-color:#ffffff90;background:#ffffff1a;padding:10px 17px;letter-spacing:.02em;text-transform:none}
+main{max-width:1440px;padding:56px clamp(18px,5vw,72px) 76px}
+.intro{margin:0 0 25px;align-items:end}
+.intro h2{font-size:clamp(34px,4vw,48px);letter-spacing:-.035em}
+.intro p{font:16px Georgia,serif}
+.dest-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:26px 0 56px}
+.dest-card{position:relative;border:0;border-radius:5px;min-height:340px;background:#24352f;box-shadow:0 14px 35px #1b2c251c;color:white;isolation:isolate}
+.dest-card:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#101c19df 0%,#14231e38 48%,#14231e05 100%);z-index:0;pointer-events:none}
+.dest-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;transition:transform .55s ease}
+.dest-card:hover img{transform:scale(1.045)}
+.dest-card .copy{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:24px 25px 22px}
+.dest-card small{color:#f0e9dc;font-size:11px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:7px}
+.dest-card b{font:500 clamp(25px,2.5vw,34px)/1.08 Georgia,serif;color:#fff}
+.dest-card .arrow{color:#e7cda7;font-size:22px}
+.map-wrap{background:#fff;border:0;border-radius:5px;padding:26px;box-shadow:0 10px 32px #1b2c2510}
+.map-wrap .eyebrow{letter-spacing:.18em}
+#overviewMap{height:330px;border-radius:4px}
+.footer{padding-top:35px}
+.destination{border:0;border-radius:5px;box-shadow:0 18px 45px #1b2c2510}
+@media(max-width:900px){.dest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{min-height:480px}}
+@media(max-width:560px){.hero{min-height:440px;padding:22px 20px 36px}.hero h1{font-size:54px;margin:55px 0 16px}.dest-grid{grid-template-columns:1fr 1fr;gap:10px}.dest-card{min-height:220px}.dest-card .copy{padding:13px}.dest-card b{font-size:22px}.dest-card small{font-size:9px}.map-wrap{padding:14px}#overviewMap{height:270px}}
+
 </style>
 </head>
 <body class="portal-locked">
@@ -68,16 +101,11 @@ body.portal-locked>header,body.portal-locked>main{display:none}
 
 <header class="hero">
  <div class="topline"><span class="brand">CROGH VESTBØ · REISEPLANLEGGER</span><button class="rank-trigger" type="button" onclick="openFamilyModal()">Familierangering ↗</button></div>
- <div><h1>En sommer.<br> Seks muligheter.</h1><p>Familiens samlede oversikt over reisemål, strender, opplevelser, reise og budsjett.</p><div class="hero-bottom"><span class="pill">23.–30. juni / 1.–8. august 2027</span><span class="pill">6 destinasjoner</span><span class="pill">Prisstatus · indikasjoner</span></div></div>
+ <div><h1>En sommer.<br> Seks muligheter.</h1><p>Familiens samlede oversikt over reisemål, strender, opplevelser, reise og budsjett.</p><div class="hero-bottom"><span class="pill">23.–30. juni / 1.–8. august 2027</span></div></div>
 </header>
 <main>
  <div id="overviewContent">
- <section class="intro"><div><div class="eyebrow">Reisekartotek</div><h2>Velg deres neste sommersted</h2><p>Åpne et reisemål for å utforske og sammenligne.</p></div></section>
- <div class="summary">
-  <div class="stat"><strong>6</strong><span>destinasjoner på shortlist</span></div>
-  <div class="stat"><strong>120–150k</strong><span>foreløpig totalbudsjett · NOK</span></div>
-  <div class="stat"><strong>2</strong><span>aktuelle avreiseflyplasser · KRS / TRF</span></div>
- </div>
+ <section class="intro"><div><div class="eyebrow">Sommeren 2027</div><h2>Finn deres neste favorittsted</h2><p>Seks steder. Én sommer å fylle med opplevelser.</p></div></section>
  <div class="dest-grid" id="destCards"></div>
  <section class="map-wrap"><div class="eyebrow">Europaoversikt</div><h2 class="section-title">Hvor ligger reisemålene?</h2><p>Alle seks steder markert på samme kart. Trykk på en markør for å se navnet.</p><div id="overviewMap"></div></section>
  </div>
@@ -85,21 +113,7 @@ body.portal-locked>header,body.portal-locked>main{display:none}
   <button class="page-back" type="button" onclick="showOverview()">← Tilbake til alle reisemål</button>
   <article class="destination" id="destination"></article>
  </section>
- <section class="plan-grid" style="grid-template-columns:1fr">
-  <div class="panel"><div class="eyebrow">Din økonomi</div><h3>Budsjettkalkulator</h3><p class="muted">Endre beløpene – summer og kostnad per person oppdateres automatisk. Lagres i denne nettleseren.</p>
-   <p class="muted">Velg ett flyalternativ og ett overnattingssted ovenfor. Gruppeprisene fylles automatisk inn her.</p><div class="fields">
-    <div class="field"><label for="people">Antall reisende</label><input id="people" type="number" min="1" value="9"></div>
-    <div class="field"><label for="budgetTarget">Budsjettmål (NOK)</label><input id="budgetTarget" type="number" value="135000"></div>
-    <div class="field"><label for="flightCost">Fly valgt · gruppepris (NOK)</label><input id="flightCost" type="number" value="0"></div>
-    <div class="field"><label for="stayCost">Overnatting valgt · gruppepris (NOK)</label><input id="stayCost" type="number" value="0"></div>
-    <div class="field"><label for="foodCost">Mat og drikke (NOK)</label><input id="foodCost" type="number" value="0"></div>
-    <div class="field"><label for="otherCost">Transport og aktiviteter (NOK)</label><input id="otherCost" type="number" value="0"></div>
-   </div>
-   <div class="total"><div><span class="muted">Estimert total</span><br><strong id="total">0 kr</strong></div><div style="text-align:right"><span class="muted">Per person</span><br><strong id="perPerson">0 kr</strong></div></div>
-   <p class="muted" id="budgetStatus"></p>
-  </div>
 
- </section>
 
 
 
@@ -173,11 +187,20 @@ function chooseCard(dest,kind,index){
 function renderDestination(){const p=places.find(x=>x.id===selected);document.getElementById('destination').innerHTML=`<div class="dest-hero" style="background-image:url('${p.image}')"><div class="dest-heading"><h2>${p.name}</h2><div>${p.flag} ${p.country} · ${p.tag}</div></div></div><div class="dest-body"><p class="lead">${p.intro}</p><div class="dest-section-intro"><p class="muted">${p.airport} · ${p.route}</p></div><div class="columns"><div class="content-grid"><section class="info"><h3>Strender og badeplasser</h3><ul>${p.beaches.map(x=>`<li>${x}</li>`).join('')}</ul></section><section class="info"><h3>By og nærområde</h3><p>${p.town}</p></section><section class="info"><h3>Opplevelser</h3><ul>${p.activities.map(x=>`<li>${x}</li>`).join('')}</ul></section><section class="info"><h3>Restauranter</h3><ul>${p.food.map(x=>`<li>${x}</li>`).join('')}</ul></section><section class="info"><h3>Uteliv</h3><p>${p.night}</p></section><section class="info"><h3>Fordeler</h3><p>${p.pros}</p></section><section class="info"><h3>Vær oppmerksom på</h3><p>${p.cons}</p></section></div><aside class="sidebox"><div class="eyebrow">Plassering</div><h3>${p.name}</h3><div>${p.flag} ${p.country}</div><div class="mini-map" id="miniMap"></div><p class="muted" style="margin:10px 0 0">Kartdata fra OpenStreetMap.</p><div style="margin-top:18px"><div class="eyebrow">Transport</div><p class="muted">${travelCosts[p.id].transfer}</p></div></aside></div>
 <div class="choice-section"><h3>Flyalternativer</h3><p class="choice-intro">Velg flyreise. Prisene vises per person for ni reisende.</p><div class="choice-grid" id="flightChoices"></div></div>
 <div class="choice-section"><h3>Overnattingssteder</h3><p class="choice-intro">Velg ett sted. Prisene vises per person for hele oppholdet.</p><div class="choice-grid" id="stayChoices"></div></div>
-</div>`;renderChoiceCards(p);const map=L.map('miniMap',{scrollWheelZoom:false}).setView(p.coords,10);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(map);L.marker(p.coords).addTo(map).bindPopup(`<b>${p.name}</b><br>${p.country}`).openPopup();setTimeout(()=>map.invalidateSize(),100);}
+
+<div class="choice-section budget-destination"><h3>Familiens budsjett</h3><p class="choice-intro">Velg fly og overnatting over. Prisene legges automatisk inn her. Legg til mat, transport og aktiviteter for å få et mer komplett estimat.</p>
+<div class="panel"><div class="fields">
+<div class="field"><label for="people">Antall reisende</label><input id="people" type="number" min="1" value="9"></div>
+<div class="field"><label for="budgetTarget">Budsjettmål (NOK)</label><input id="budgetTarget" type="number" value="135000"></div>
+<div class="field"><label for="flightCost">Fly valgt · gruppepris (NOK)</label><input id="flightCost" type="number" value="0"></div>
+<div class="field"><label for="stayCost">Overnatting valgt · gruppepris (NOK)</label><input id="stayCost" type="number" value="0"></div>
+<div class="field"><label for="foodCost">Mat og drikke (NOK)</label><input id="foodCost" type="number" value="0"></div>
+<div class="field"><label for="otherCost">Transport og aktiviteter (NOK)</label><input id="otherCost" type="number" value="0"></div>
+</div><div class="total"><div><span class="muted">Estimert total</span><br><strong id="total">0 kr</strong></div><div style="text-align:right"><span class="muted">Per person</span><br><strong id="perPerson">0 kr</strong></div></div><p class="muted" id="budgetStatus"></p></div></div>
+</div>`;renderChoiceCards(p);['people','budgetTarget','flightCost','stayCost','foodCost','otherCost'].forEach(id=>document.getElementById(id).addEventListener('input',updateBudget));updateBudget();const map=L.map('miniMap',{scrollWheelZoom:false}).setView(p.coords,10);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(map);L.marker(p.coords).addTo(map).bindPopup(`<b>${p.name}</b><br>${p.country}`).openPopup();setTimeout(()=>map.invalidateSize(),100);}
 function initOverview(){const map=L.map('overviewMap');L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(map);const markers=places.map(p=>L.marker(p.coords).addTo(map).bindPopup(`<b>${p.name}</b><br>${p.country}`));map.fitBounds(L.featureGroup(markers).getBounds().pad(0.12));}
 cards();renderDestination();initOverview();
-['people','budgetTarget','flightCost','stayCost','foodCost','otherCost'].forEach(id=>document.getElementById(id).addEventListener('input',updateBudget));
-updateBudget();
+
 </script>
 
 <script>
