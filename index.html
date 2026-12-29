@@ -146,7 +146,12 @@ main{max-width:1440px;padding:56px clamp(18px,5vw,72px) 76px}
 .photo-card-body{padding:12px;display:flex;flex-direction:column;gap:7px;flex:1}
 .photo-card-body h4{font:500 17px/1.2 Georgia,serif;margin:0;color:var(--ink);overflow-wrap:anywhere}
 .photo-meta{font-size:11px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
-.photo-license{display:inline-flex;align-self:flex-start;border-radius:30px;background:#edf2ec;color:#315b43;padding:4px 8px;font-size:10px;font-weight:700}
+.photo-license{display:inline-flex;align-self:flex-start;border-radius:30px;padding:4px 8px;font-size:10px;font-weight:700}
+.photo-license-open{background:#edf2ec;color:#315b43}
+.photo-license-review{background:#fbf0d9;color:#89621e}
+.photo-license-unknown{background:#f3e5e5;color:#8a3b3b}
+.photo-external-link{display:inline-block;margin-left:8px;color:var(--green);font-size:12px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.photo-error{display:block;color:#8a3b3b;font-size:11px;margin-top:5px}
 .photo-description{font-size:12px;line-height:1.4;color:#59655f;margin:0}
 .photo-source{font-size:11px;color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .photo-card-actions{margin-top:auto;padding-top:5px}
@@ -392,70 +397,112 @@ function photoHtmlEscape(value){return String(value??'').replace(/[&<>"']/g,ch=>
 function stripPhotoMarkup(value){
  const el=document.createElement('div');el.innerHTML=String(value??'');return (el.textContent||el.innerText||'').replace(/\s+/g,' ').trim();
 }
-function allowedPhotoLicense(value){
- const license=stripPhotoMarkup(value);
- if(/^(CC0|Public domain|PD\b|No known copyright restrictions)/i.test(license))return true;
- return /^CC BY(?:-SA)?(?:\s|$)/i.test(license)&&!/(?:\bNC\b|\bND\b)/i.test(license);
+function photoRightsInfo(raw){
+ const license=stripPhotoMarkup(raw).toLowerCase().replace(/\s+/g,'').replace(/^creativecommons[- ]?/,'');
+ if(['cc0','cc01.0','pdm','publicdomain','publicdomainmark','pd'].includes(license))return {label:'Public domain / CC0',status:'open',note:'Kan brukes. Behold gjerne kreditering dersom den er oppgitt.'};
+ if(['by','by1.0','by2.0','by2.5','by3.0','by4.0'].includes(license))return {label:'CC BY · kreditering',status:'open',note:'Kan brukes med korrekt kreditering og lisenslenke.'};
+ if(license.startsWith('by-sa')||license.startsWith('ccby-sa'))return {label:'CC BY-SA · del på samme vilkår',status:'open',note:'Kan brukes med kreditering og samme lisensvilkår.'};
+ if(license.startsWith('by-nc')||license.startsWith('ccby-nc'))return {label:'CC BY-NC · ikke-kommersiell',status:'review',note:'Lisensen begrenser kommersiell bruk. Må vurderes før publisering.'};
+ if(license.startsWith('by-nd')||license.startsWith('ccby-nd'))return {label:'CC BY-ND · ingen bearbeiding',status:'review',note:'Lisensen begrenser bearbeiding. Må vurderes før eventuell beskjæring eller endring.'};
+ if(license.startsWith('by'))return {label:'Creative Commons · kontroller vilkår',status:'review',note:'Lisensvilkårene må leses før bruk.'};
+ if(license.includes('copyright')||license==='')return {label:'Rettigheter ikke avklart',status:'unknown',note:'Kilden er funnet, men bruksretten er ikke bekreftet. Krever tillatelse eller videre kontroll.'};
+ return {label:stripPhotoMarkup(raw)||'Rettigheter ikke avklart',status:'review',note:'Lisensstatus må kontrolleres mot originalkilden før publisering.'};
 }
 function photoMeta(ext,key){return stripPhotoMarkup(ext&&ext[key]&&ext[key].value||'');}
-async function fetchCommonsPhotoBatch(query){
- const params=new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrnamespace:'6',gsrlimit:'50',gsrsearch:query,prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:'900'});
+async function fetchOpenversePhotoBatch(query,destination,category){
+ const params=new URLSearchParams({q:query,page_size:'30',mature:'false'});
+ const response=await fetch('https://api.openverse.org/v1/images/?'+params.toString(),{mode:'cors',headers:{Accept:'application/json'}});
+ if(!response.ok)throw new Error('Openverse svarte med HTTP '+response.status);
+ const payload=await response.json();
+ return (payload.results||[]).map(item=>{
+  if(!item||!item.url||!item.thumbnail||!item.foreign_landing_url)return null;
+  const rights=photoRightsInfo(item.license||'');
+  return {
+   id:'openverse-'+item.id,destinationId:destination,categoryId:category,
+   fileTitle:item.title||'Bilde uten tittel',
+   originalImageUrl:item.url,thumbnailUrl:item.thumbnail,
+   sourcePageUrl:item.foreign_landing_url,
+   photographer:item.creator||'Fotograf ikke oppgitt',
+   creatorUrl:item.creator_url||'',
+   licenseName:item.license||'Rettigheter ikke oppgitt',
+   licenseUrl:item.license_url||'',
+   provider:item.provider||item.source||'Openverse',
+   rightsStatus:rights.status,rightsLabel:rights.label,rightsNote:rights.note,
+   description:(item.tags||[]).slice(0,8).map(tag=>tag.name).join(', '),
+   width:item.width||null,height:item.height||null
+  };
+ }).filter(Boolean);
+}
+async function fetchCommonsPhotoBatch(query,destination,category){
+ const params=new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrnamespace:'6',gsrlimit:'30',gsrsearch:query,prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:'900'});
  const response=await fetch('https://commons.wikimedia.org/w/api.php?'+params.toString(),{mode:'cors'});
  if(!response.ok)throw new Error('Wikimedia Commons svarte med HTTP '+response.status);
  const payload=await response.json();
  const pages=Object.values(payload.query&&payload.query.pages||{}).sort((a,b)=>(a.index||0)-(b.index||0));
  return pages.map(page=>{
   const info=page.imageinfo&&page.imageinfo[0];if(!info||!info.url||!info.thumburl||!info.descriptionurl)return null;
-  const mediaMime=String(info.mime||info.thumbmime||'').toLowerCase();if(!mediaMime.startsWith('image/')||mediaMime==='image/svg+xml'||mediaMime==='image/gif')return null;
   const ext=info.extmetadata||{};
   const license=photoMeta(ext,'LicenseShortName')||photoMeta(ext,'License');
-  if(!allowedPhotoLicense(license))return null;
   const artist=photoMeta(ext,'Artist')||photoMeta(ext,'Credit')||info.user||'Fotograf ikke oppgitt';
   const title=String(page.title||'').replace(/^File:/,'');
+  const rights=photoRightsInfo(license);
   return {
-   id:'commons-'+page.pageid,
-   destinationId:photoEl('photoDestinationSelect').value,
-   categoryId:activePhotoCategory,
-   fileTitle:title,
-   originalImageUrl:info.url,
-   thumbnailUrl:info.thumburl,
-   sourcePageUrl:info.descriptionurl,
-   photographer:artist,
-   licenseName:license,
+   id:'commons-'+page.pageid,destinationId:destination,categoryId:category,
+   fileTitle:title,originalImageUrl:info.url,thumbnailUrl:info.thumburl,
+   sourcePageUrl:info.descriptionurl,photographer:artist,
+   licenseName:license||'Lisens ikke tydelig oppgitt',
    licenseUrl:photoMeta(ext,'LicenseUrl')||'',
-   description:photoMeta(ext,'ImageDescription'),
-   width:info.width||null,
-   height:info.height||null
+   provider:'Wikimedia Commons',rightsStatus:license?rights.status:'unknown',
+   rightsLabel:license?rights.label:'Rettigheter ikke avklart',
+   rightsNote:license?rights.note:'Filen finnes på Wikimedia Commons, men maskinlesbar lisensinformasjon mangler. Kontroller filens lisensside før bruk.',
+   description:photoMeta(ext,'ImageDescription'),width:info.width||null,height:info.height||null
   };
  }).filter(Boolean);
+}
+function externalImageSearchLinks(){
+ const d=photoStudioConfig[photoEl('photoDestinationSelect').value];
+ const query=(d.label+' '+d.queries[activePhotoCategory][0]+' photos').trim();
+ const enc=encodeURIComponent(query);
+ return '<a class="photo-external-link" href="https://www.google.com/search?tbm=isch&q='+enc+'" target="_blank" rel="noopener noreferrer">Google Bilder ↗</a>'+
+        '<a class="photo-external-link" href="https://www.bing.com/images/search?q='+enc+'" target="_blank" rel="noopener noreferrer">Bing Bilder ↗</a>';
 }
 async function loadPhotoCandidates(){
  if(photoSearchBusy)return;
  const destination=photoEl('photoDestinationSelect').value,category=activePhotoCategory;
  const config=photoStudioConfig[destination];if(!config)return;
  const status=photoEl('photoSearchStatus'),grid=photoEl('photoCandidateGrid');
- photoSearchBusy=true;grid.innerHTML='<div class="photo-empty">Søker etter bildefiler med dokumentert bruksrett …</div>';
- status.textContent='Søker på Wikimedia Commons etter '+config.label+' · '+photoCategoryLabels[category].toLowerCase()+' …';
+ photoSearchBusy=true;grid.innerHTML='<div class="photo-empty">Søker etter bilder fra flere åpne bildesamlinger …</div>';
+ status.innerHTML='Søker etter '+config.label+' · '+photoCategoryLabels[category].toLowerCase()+' … '+externalImageSearchLinks();
+ const queries=[...config.queries[category],config.label+' '+photoFallbackTerms[category]];
+ let all=[],searchErrors=[];
  try{
-  const queries=[...config.queries[category],config.label+' '+photoFallbackTerms[category]];
-  let all=[];
   for(const query of queries){
-   const batch=await fetchCommonsPhotoBatch(query);
-   const seen=new Set(all.map(x=>x.id));batch.forEach(item=>{if(!seen.has(item.id)){all.push(item);seen.add(item.id);}});
+   try{
+    const batch=await fetchOpenversePhotoBatch(query,destination,category);
+    const seen=new Set(all.map(x=>x.id));batch.forEach(item=>{if(!seen.has(item.id)){all.push(item);seen.add(item.id);}});
+   }catch(err){searchErrors.push('Openverse: '+err.message);}
    if(all.length>=9)break;
+  }
+  if(all.length<9){
+   for(const query of queries.slice(0,2)){
+    try{
+     const batch=await fetchCommonsPhotoBatch(query,destination,category);
+     const seen=new Set(all.map(x=>x.id));batch.forEach(item=>{if(!seen.has(item.id)){all.push(item);seen.add(item.id);}});
+    }catch(err){searchErrors.push('Wikimedia Commons: '+err.message);}
+    if(all.length>=9)break;
+   }
   }
   photoSearchResults=all.slice(0,9);
   if(!photoSearchResults.length){
-   grid.innerHTML='<div class="photo-empty">Fant ingen bilder med både opphavsinformasjon og en gjenbrukslisens vi kan godta. Prøv «Søk på nytt» senere eller utvid søket.</div>';
-   status.textContent='Ingen publiseringsklare kandidater i dette søket.';
+   grid.innerHTML='<div class="photo-empty">Bildesøkene returnerte ingen visbare treff akkurat nå. Bruk Google Bilder eller Bing Bilder-lenkene over for å finne eksterne motiver. Du kan sende meg lenken til et bilde du vil bruke, så registrerer vi kilde og rettigheter manuelt.</div>';
+   status.innerHTML='Ingen bildefiler kom tilbake fra bildesamlingene. '+externalImageSearchLinks()+(searchErrors.length?' <span class="photo-error">'+photoHtmlEscape(searchErrors.join(' · '))+'</span>':'');
   }else{
-   status.textContent='Fant '+photoSearchResults.length+' bilder med filtype, fotograf-/kildeinformasjon og lisens som tillater gjenbruk. Velg ett bilde i denne kategorien.';
+   const openCount=photoSearchResults.filter(x=>x.rightsStatus==='open').length;
+   const reviewCount=photoSearchResults.filter(x=>x.rightsStatus==='review').length;
+   const unknownCount=photoSearchResults.filter(x=>x.rightsStatus==='unknown').length;
+   status.innerHTML='Fant '+photoSearchResults.length+' bilder · '+openCount+' åpne lisenser · '+reviewCount+' med lisensvilkår å vurdere · '+unknownCount+' med uavklart rettighet. '+externalImageSearchLinks();
    renderPhotoCandidates();
   }
- }catch(err){
-  photoSearchResults=[];
-  grid.innerHTML='<div class="photo-empty">Kunne ikke hente bilder nå. Kontroller nettforbindelsen og prøv igjen. ('+photoHtmlEscape(err.message)+')</div>';
-  status.textContent='Søket kunne ikke fullføres.';
  }finally{photoSearchBusy=false;}
 }
 function renderPhotoCandidates(){
@@ -465,14 +512,16 @@ function renderPhotoCandidates(){
  if(!photoSearchResults.length){grid.innerHTML='<div class="photo-empty">Ingen kandidater å vise.</div>';return;}
  grid.innerHTML=photoSearchResults.map(item=>{
   const chosen=!!saved&&saved.id===item.id;
-  const label=photoHtmlEscape(item.licenseName);
-  const description=item.description?photoHtmlEscape(item.description.slice(0,190)):'Ingen bildebeskrivelse oppgitt i Commons-metadata.';
+  const label=photoHtmlEscape(item.rightsLabel||'Rettigheter ikke avklart');
+  const description=item.description?photoHtmlEscape(item.description.slice(0,190)):'Ingen beskrivelse oppgitt. Kontroller motivet på originalkildens side.';
+  const badgeClass=item.rightsStatus==='open'?'photo-license-open':item.rightsStatus==='review'?'photo-license-review':'photo-license-unknown';
   return '<article class="photo-candidate '+(chosen?'selected':'')+'">'+
    '<img src="'+photoHtmlEscape(item.thumbnailUrl)+'" alt="'+photoHtmlEscape(item.fileTitle)+'" loading="lazy">'+
    '<div class="photo-card-body"><h4>'+photoHtmlEscape(item.fileTitle)+'</h4>'+
-   '<div class="photo-meta">Fotograf: '+photoHtmlEscape(item.photographer)+'</div>'+
-   '<span class="photo-license">'+label+'</span>'+
+   '<div class="photo-meta">Fotograf: '+photoHtmlEscape(item.photographer)+'<br>Kilde: '+photoHtmlEscape(item.provider||'')+'</div>'+
+   '<span class="photo-license '+badgeClass+'">'+label+'</span>'+
    '<p class="photo-description">'+description+'</p>'+
+   '<p class="photo-description">'+photoHtmlEscape(item.rightsNote||'')+'</p>'+
    '<a class="photo-source" href="'+photoHtmlEscape(item.sourcePageUrl)+'" target="_blank" rel="noopener noreferrer">Åpne originalkilde ↗</a>'+
    '<div class="photo-card-actions"><button type="button" data-photo-select="'+photoHtmlEscape(item.id)+'">'+(chosen?'Valgt ✓':'Velg dette bildet')+'</button></div></div></article>';
  }).join('');
@@ -494,7 +543,7 @@ function renderPhotoSavedList(){
  photoEl('photoExportButton').disabled=entries.length===0;
  if(!entries.length){photoEl('photoSavedList').innerHTML='<p class="photo-empty">Ingen bilder er valgt ennå.</p>';return;}
  photoEl('photoSavedList').innerHTML=entries.sort((a,b)=>a[0].localeCompare(b[0])).map(([key,item])=>
-  '<div class="photo-saved-item"><img src="'+photoHtmlEscape(item.thumbnailUrl)+'" alt=""><div><strong>'+photoHtmlEscape(photoStudioConfig[item.destinationId]?.label||item.destinationId)+' · '+photoHtmlEscape(photoCategoryLabels[item.categoryId]||item.categoryId)+'</strong><small>'+photoHtmlEscape(item.fileTitle)+'</small><small>'+photoHtmlEscape(item.photographer)+' · '+photoHtmlEscape(item.licenseName)+'</small></div><button class="photo-remove" type="button" data-photo-remove="'+photoHtmlEscape(key)+'" aria-label="Fjern bildevalg">✕</button></div>'
+  '<div class="photo-saved-item"><img src="'+photoHtmlEscape(item.thumbnailUrl)+'" alt=""><div><strong>'+photoHtmlEscape(photoStudioConfig[item.destinationId]?.label||item.destinationId)+' · '+photoHtmlEscape(photoCategoryLabels[item.categoryId]||item.categoryId)+'</strong><small>'+photoHtmlEscape(item.fileTitle)+'</small><small>'+photoHtmlEscape(item.photographer)+' · '+photoHtmlEscape(item.rightsLabel||item.licenseName)+'</small></div><button class="photo-remove" type="button" data-photo-remove="'+photoHtmlEscape(key)+'" aria-label="Fjern bildevalg">✕</button></div>'
  ).join('');
  photoEl('photoSavedList').querySelectorAll('[data-photo-remove]').forEach(button=>button.addEventListener('click',()=>removePhotoSelection(button.dataset.photoRemove)));
 }
