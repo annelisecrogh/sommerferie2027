@@ -399,14 +399,14 @@ function allowedPhotoLicense(value){
 }
 function photoMeta(ext,key){return stripPhotoMarkup(ext&&ext[key]&&ext[key].value||'');}
 async function fetchCommonsPhotoBatch(query){
- const params=new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrnamespace:'6',gsrlimit:'50',gsrsearch:query,prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'900'});
+ const params=new URLSearchParams({action:'query',format:'json',origin:'*',generator:'search',gsrnamespace:'6',gsrlimit:'50',gsrsearch:query,prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:'900'});
  const response=await fetch('https://commons.wikimedia.org/w/api.php?'+params.toString(),{mode:'cors'});
  if(!response.ok)throw new Error('Wikimedia Commons svarte med HTTP '+response.status);
  const payload=await response.json();
  const pages=Object.values(payload.query&&payload.query.pages||{}).sort((a,b)=>(a.index||0)-(b.index||0));
  return pages.map(page=>{
   const info=page.imageinfo&&page.imageinfo[0];if(!info||!info.url||!info.thumburl||!info.descriptionurl)return null;
-  if(!info.mime||!info.mime.startsWith('image/')||info.mime==='image/svg+xml'||info.mime==='image/gif')return null;
+  const mediaMime=String(info.mime||info.thumbmime||'').toLowerCase();if(!mediaMime.startsWith('image/')||mediaMime==='image/svg+xml'||mediaMime==='image/gif')return null;
   const ext=info.extmetadata||{};
   const license=photoMeta(ext,'LicenseShortName')||photoMeta(ext,'License');
   if(!allowedPhotoLicense(license))return null;
@@ -449,7 +449,7 @@ async function loadPhotoCandidates(){
    grid.innerHTML='<div class="photo-empty">Fant ingen bilder med både opphavsinformasjon og en gjenbrukslisens vi kan godta. Prøv «Søk på nytt» senere eller utvid søket.</div>';
    status.textContent='Ingen publiseringsklare kandidater i dette søket.';
   }else{
-   status.textContent='Fant '+photoSearchResults.length+' bilder med fotograf-/kildeinformasjon og lisens som tillater gjenbruk. Velg ett bilde i denne kategorien.';
+   status.textContent='Fant '+photoSearchResults.length+' bilder med filtype, fotograf-/kildeinformasjon og lisens som tillater gjenbruk. Velg ett bilde i denne kategorien.';
    renderPhotoCandidates();
   }
  }catch(err){
