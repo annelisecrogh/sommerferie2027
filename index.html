@@ -36,6 +36,19 @@ body.portal-locked>header,body.portal-locked>main{display:none}
 
 
 .choice-section{margin:26px 0 8px}.choice-section h3{font:500 27px Georgia,serif;margin:0 0 6px}.choice-intro{color:var(--muted);font-size:13px;margin:0 0 16px}.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.choice-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 5px 18px #20332f0a}.choice-card.selected{border:2px solid var(--green)}.choice-photo{height:150px;width:100%;object-fit:cover;display:block}.choice-content{padding:15px}.choice-card h4{font:600 20px Georgia,serif;margin:0 0 8px}.choice-meta{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px}.choice-pill{font-size:11px;border-radius:30px;padding:4px 9px;background:var(--green2);color:var(--green);font-weight:650}.choice-details{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;font-size:13px;color:var(--muted)}.choice-details b{display:block;color:var(--ink);font-size:12px}.choice-price{display:flex;align-items:end;justify-content:space-between;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;gap:8px}.choice-price strong{font-size:24px}.choice-price small{display:block;color:var(--muted);font-size:11px}.choice-select{border:0;border-radius:10px;background:var(--green);color:white;padding:10px 13px;font-size:12px;font-weight:700}.choice-warning{font-size:11px;color:#80633b;background:#f7f0e4;padding:8px 10px;border-radius:8px;margin-top:11px}@media(max-width:700px){.choice-grid{grid-template-columns:1fr}.choice-photo{height:180px}}
+
+.rank-trigger{border:1px solid #ffffffa8;background:#ffffff20;color:#fff;border-radius:30px;padding:9px 15px;font-weight:650;backdrop-filter:blur(8px)}
+.rank-trigger:hover{background:#ffffff35}
+.page-back{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;color:var(--green);border-radius:30px;padding:9px 15px;margin:0 0 16px;font-weight:650}
+#overviewContent[hidden],#destinationPage[hidden]{display:none}
+#familyModal{position:fixed;inset:0;z-index:10000;background:#172522a8;display:none;overflow:auto;padding:22px;place-items:start center}
+#familyModal.open{display:grid}
+#familyModal .modal-inner{width:min(100%,1000px);margin:auto;background:var(--paper);border-radius:22px;padding:16px;position:relative}
+#familyModal .modal-close{position:sticky;top:0;float:right;z-index:2;border:0;background:var(--green);color:white;border-radius:30px;padding:9px 14px;font-weight:650}
+#familyArea{margin-top:0}
+#familyArea>h2{display:none}
+#familyArea>.eyebrow{display:none}
+
 </style>
 </head>
 <body class="portal-locked">
@@ -51,10 +64,11 @@ body.portal-locked>header,body.portal-locked>main{display:none}
 </div>
 
 <header class="hero">
- <div class="topline"><span class="brand">CROGH VESTBØ · REISEPLANLEGGER</span><span>Sommeren 2027</span></div>
+ <div class="topline"><span class="brand">CROGH VESTBØ · REISEPLANLEGGER</span><button class="rank-trigger" type="button" onclick="openFamilyModal()">Familierangering ↗</button></div>
  <div><h1>En sommer.<br> Seks muligheter.</h1><p>Familiens samlede oversikt over reisemål, strender, opplevelser, reise og budsjett.</p><div class="hero-bottom"><span class="pill">23.–30. juni / 1.–8. august 2027</span><span class="pill">6 destinasjoner</span><span class="pill">Prisstatus · indikasjoner</span></div></div>
 </header>
 <main>
+ <div id="overviewContent">
  <section class="intro"><div><div class="eyebrow">Reisekartotek</div><h2>Velg deres neste sommersted</h2><p>Åpne et reisemål for å utforske og sammenligne.</p></div></section>
  <div class="summary">
   <div class="stat"><strong>6</strong><span>destinasjoner på shortlist</span></div>
@@ -63,9 +77,9 @@ body.portal-locked>header,body.portal-locked>main{display:none}
  </div>
  <div class="dest-grid" id="destCards"></div>
  <section class="map-wrap"><div class="eyebrow">Europaoversikt</div><h2 class="section-title">Hvor ligger reisemålene?</h2><p>Alle seks steder markert på samme kart. Trykk på en markør for å se navnet.</p><div id="overviewMap"></div></section>
- <section>
-  <div class="eyebrow">Utforsk reisemålene</div><h2 class="section-title">Destinasjonsguide</h2>
-  <div class="tabs" id="tabs" role="tablist"></div>
+ </div>
+ <section id="destinationPage" hidden>
+  <button class="page-back" type="button" onclick="showOverview()">← Tilbake til alle reisemål</button>
   <article class="destination" id="destination"></article>
  </section>
  <section class="plan-grid" style="grid-template-columns:1fr">
@@ -84,12 +98,19 @@ body.portal-locked>header,body.portal-locked>main{display:none}
 
  </section>
 
-<section class="portal-panel" id="familyArea">
- <div class="eyebrow">Familiens vurderinger</div><h2>Stem på reisemål og alternativer</h2>
- <p class="muted">Logg inn med navnet ditt og din personlige firesifrede PIN. Du kan endre vurderingene dine så lenge avstemningen er åpen.</p>
+
+
+ <div class="footer">Sommerferie 2027 · Privat planleggingsverktøy · Informasjon og priser må kontrolleres før bestilling.</div>
+</main>
+<div id="familyModal" aria-hidden="true">
+ <div class="modal-inner">
+  <button class="modal-close" type="button" onclick="closeFamilyModal()">Lukk ✕</button>
+  <section class="portal-panel" id="familyArea">
+ <div class="eyebrow">Privat familieområde</div><h2>Familierangering</h2>
+ <p class="muted">Logg inn med navnet ditt og den personlige firesifrede koden du har fått. Rangeringen er bare tilgjengelig etter innlogging.</p>
  <div id="familyLoggedOut" class="portal-grid">
   <form class="portal-form" id="familyLoginForm"><h3>Logg inn</h3><label for="loginName">Ditt navn</label><select id="loginName" required><option value="">Velg navn</option></select><label for="loginPin">Din firesifrede PIN</label><input id="loginPin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" type="password" required><button class="btn" style="margin-top:12px">Logg inn</button><div class="portal-status" id="loginStatus"></div></form>
-  <form class="portal-form" id="familySetupForm"><h3>Førstegangsregistrering</h3><p class="muted">Du trenger en personlig engangskode fra administratoren.</p><label for="setupName">Ditt navn</label><select id="setupName" required><option value="">Velg navn</option></select><label for="setupCode">Engangskode</label><input id="setupCode" autocomplete="off" required><label for="setupPin">Velg en firesifret PIN</label><input id="setupPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required><button class="btn secondary" style="margin-top:12px">Registrer meg</button><div class="portal-status" id="setupStatus"></div></form>
+  <form class="portal-form" id="familySetupForm"><h3>Registrer kode</h3><p class="muted">Du trenger en personlig engangskode fra administratoren.</p><label for="setupName">Ditt navn</label><select id="setupName" required><option value="">Velg navn</option></select><label for="setupCode">Engangskode</label><input id="setupCode" autocomplete="off" required><label for="setupPin">Velg en firesifret PIN</label><input id="setupPin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required><button class="btn secondary" style="margin-top:12px">Registrer meg</button><div class="portal-status" id="setupStatus"></div></form>
  </div>
  <div id="familyLoggedIn" hidden><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><span class="pill-status" id="memberBadge"></span><p class="muted" id="votingState" style="margin:8px 0 0"></p></div><button class="btn light" id="logoutBtn">Logg ut på denne enheten</button></div><div id="ratingItems" class="portal-items"></div></div>
  <details style="margin-top:20px"><summary style="cursor:pointer;font-weight:650">Administrator</summary>
@@ -102,9 +123,9 @@ body.portal-locked>header,body.portal-locked>main{display:none}
  </details>
  <p class="muted" style="margin-top:18px">Hver enhet får sin egen innlogging. «Logg ut» avslutter bare økten på enheten du bruker.</p>
 </section>
+ </div>
+</div>
 
- <div class="footer">Sommerferie 2027 · Privat planleggingsverktøy · Informasjon og priser må kontrolleres før bestilling.</div>
-</main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const places=[
@@ -124,7 +145,12 @@ function save(){const data={budget:{}};['people','budgetTarget','flightCost','st
 function updateBudget(){const ids=['people','budgetTarget','flightCost','stayCost','foodCost','otherCost'];ids.forEach(id=>{if(saved.budget&&saved.budget[id]!==undefined&&document.getElementById(id).dataset.loaded!=='1'){document.getElementById(id).value=saved.budget[id];document.getElementById(id).dataset.loaded='1';}});const total=['flightCost','stayCost','foodCost','otherCost'].reduce((s,id)=>s+(Number(document.getElementById(id).value)||0),0),people=Math.max(1,Number(document.getElementById('people').value)||1),target=Number(document.getElementById('budgetTarget').value)||0;document.getElementById('total').textContent=fmt(total);document.getElementById('perPerson').textContent=fmt(total/people);document.getElementById('budgetStatus').textContent=total===0?'Legg inn estimater for å se hvordan dere ligger an.':target?(total<=target?'Under budsjettmålet med '+fmt(target-total)+'.':'Over budsjettmålet med '+fmt(total-target)+'.'):'Sett et budsjettmål for å sammenligne.';save();}
 function cards(){document.getElementById('destCards').innerHTML=places.map(p=>`<button class="dest-card" data-id="${p.id}"><img src="${p.image}" alt="${p.name}"><div class="copy"><small>${p.flag} ${p.country}</small><b>${p.name}</b><span class="arrow">↗</span><small>${p.tag}</small></div></button>`).join('');document.querySelectorAll('.dest-card').forEach(b=>b.onclick=()=>select(b.dataset.id));}
 function renderTabs(){document.getElementById('tabs').innerHTML=places.map(p=>`<button class="tab ${p.id===selected?'active':''}" role="tab" aria-selected="${p.id===selected}" data-id="${p.id}">${p.name}</button>`).join('');document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>select(b.dataset.id));}
-function select(id){selected=id;renderTabs();renderDestination();document.getElementById('destination').scrollIntoView({behavior:'smooth',block:'start'});}
+function select(id){selected=id;document.getElementById('overviewContent').hidden=true;document.getElementById('destinationPage').hidden=false;renderDestination();window.scrollTo({top:0,behavior:'smooth'});}
+function showOverview(){document.getElementById('destinationPage').hidden=true;document.getElementById('overviewContent').hidden=false;window.scrollTo({top:0,behavior:'smooth'});}
+function openFamilyModal(){const m=document.getElementById('familyModal');m.classList.add('open');m.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
+function closeFamilyModal(){const m=document.getElementById('familyModal');m.classList.remove('open');m.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+document.getElementById('familyModal').addEventListener('click',e=>{if(e.target.id==='familyModal')closeFamilyModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeFamilyModal();});
 const cardData={"omis": {"f": [["Kristiansand (KRS)", "Split (SPU)", "23.–30. juni", "07:00–13:20", "17:15–22:55", "1 mellomlanding", "4991", "Skjermbilde / pris per person"], ["Torp (TRF)", "Split (SPU)", "23.–30. juni", "Ikke bekreftet", "Ikke bekreftet", "Ikke bekreftet", "2827", "Prisindikasjon fra tidligere søk"], ["Torp (TRF)", "Split (SPU)", "1.–8. august", "Ikke bekreftet", "Ikke bekreftet", "Ikke bekreftet", "3675", "Prisindikasjon fra tidligere søk"]], "s": [["Apartments Beverly", "Leilighet", "Ikke hotellklassifisert", "Måltider ikke oppgitt", "2368", "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80", "Juni-søk; fem rom søkt, romfordeling må bekreftes."], ["Holiday Home Figa", "Feriebolig", "Ikke hotellklassifisert", "Selvhushold", "6393", "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1000&q=80", "August-søk; kapasitet og soverom må bekreftes."]]}, "antibes": {"f": [["Kristiansand (KRS)", "Nice (NCE)", "23.–30. juni", "Ikke bekreftet", "Ikke bekreftet", "Ikke bekreftet", "5289.78", "Prisindikasjon fra tidligere søk"], ["Torp (TRF)", "Nice (NCE)", "23.–30. juni", "Ikke bekreftet", "Ikke bekreftet", "Ikke bekreftet", "3251.89", "Prisindikasjon fra tidligere søk"], ["Torp (TRF)", "Nice (NCE)", "1.–8. august", "Ikke bekreftet", "Ikke bekreftet", "Ikke bekreftet", "3601.67", "Prisindikasjon fra tidligere søk"]], "s": [["Résidence Residéal Antibes", "Aparthotell", "Ikke bekreftet", "Frokost ikke bekreftet", "3773", "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1000&q=80", "Juni-søk; fem rom søkt, romoppsett må bekreftes."], ["Hôtel Josse", "Hotell", "3 stjerner", "Frokost ikke bekreftet", "7316", "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1000&q=80", "August-søk; romfordeling må bekreftes."]]}, "puglia": {"f": [["Torp (TRF)", "Bari (BRI)", "24. juni–1. juli", "Ikke bekreftet", "Ikke bekreftet", "2 mellomlandinger", "2982", "Prisindikasjon; dato avviker fra hoveduken"], ["Torp (TRF)", "Bari (BRI)", "1.–8. august", "Ikke bekreftet", "Ikke bekreftet", "0 mellomlandinger", "2539", "Prisindikasjon fra tidligere søk"]], "s": [["Color Dream Residence", "Aparthotell", "Ikke bekreftet", "Måltider ikke oppgitt", "5705", "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1000&q=80", "Juni-søk; fem rom søkt, kapasitet må bekreftes."], ["Casa Donnalby", "Leilighet", "Ikke hotellklassifisert", "Selvhushold", "6534", "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=80", "August-søk; romoppsett må bekreftes."]]}, "sardinia": {"f": [["Torp (TRF)", "Olbia (OLB)", "23.–30. juni", "Ikke bekreftet", "Ikke bekreftet", "Ikke bekreftet", "3017", "Prisindikasjon fra tidligere søk"], ["Kristiansand (KRS)", "Olbia (OLB)", "1.–8. august", "Ikke bekreftet", "Ikke bekreftet", "Ikke bekreftet", "3424", "Prisindikasjon fra tidligere søk"]], "s": [["Residence Stella Marina", "Residence / leilighet", "Ikke hotellklassifisert", "Selvhushold", "3244", "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=80", "Juni-søk; fem rom søkt, kapasitet må bekreftes."], ["Casa Piredda", "Feriebolig", "Ikke hotellklassifisert", "Selvhushold", "3387", "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1000&q=80", "August-søk; soverom og bad må bekreftes."]]}, "liguria": {"f": [["Torp (TRF)", "Pisa (PSA)", "23.–30. juni", "Ikke bekreftet", "Ikke bekreftet", "Ikke bekreftet", "2695", "Prisindikasjon fra tidligere søk"], ["Torp (TRF)", "Pisa (PSA)", "1.–8. august", "Ikke bekreftet", "Ikke bekreftet", "Ikke bekreftet", "3062", "Prisindikasjon fra tidligere søk"]], "s": [["Home by the Sea", "Leilighet", "Ikke hotellklassifisert", "Selvhushold", "5687", "https://images.unsplash.com/photo-1498307833015-e7b400441eb8?auto=format&fit=crop&w=1000&q=80", "Juni-søk; kapasitet/romfordeling må bekreftes."], ["I Tibei Affittacamere", "Gjestehus", "Ikke hotellklassifisert", "Frokost ikke bekreftet", "5627", "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=1000&q=80", "August-søk; romfordeling må bekreftes."]]}, "agadir": {"f": [["Torp (TRF)", "Agadir (AGA)", "23.–30. juni", "Ikke bekreftet", "Ikke bekreftet", "Ikke bekreftet", "4220", "Prisindikasjon fra tidligere søk"], ["Torp (TRF)", "Agadir (AGA)", "1.–8. august", "Ikke bekreftet", "Ikke bekreftet", "Ikke bekreftet", "7305", "Prisindikasjon fra tidligere søk"]], "s": [["Zephyr Agadir", "Hotell", "4 stjerner", "Frokost oppgitt inkludert i tidligere prisvisning; må bekreftes", "1869", "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1000&q=80", "Juni-søk; fem rom søkt, romfordeling må bekreftes."], ["Dar Salam", "Feriebolig", "Ikke hotellklassifisert", "Selvhushold", "1465", "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=80", "August-søk; kapasitet må bekreftes."]]}};
 
 window.chosenByDestination={};
@@ -141,9 +167,12 @@ function chooseCard(dest,kind,index){
  document.getElementById('stayCost').value=s?Math.round(Number(s[4])*9):0;
  updateBudget();renderChoiceCards(places.find(x=>x.id===dest));
 }
-function renderDestination(){const p=places.find(x=>x.id===selected);document.getElementById('destination').innerHTML=`<div class="dest-hero" style="background-image:url('${p.image}')"><div class="dest-heading"><h2>${p.name}</h2><div>${p.flag} ${p.country} · ${p.tag}</div></div></div><div class="dest-body"><p class="lead">${p.intro}</p><div class="choice-section"><h3>Flyalternativer</h3><p class="choice-intro">Velg flyreise. Prisene vises per person for ni reisende.</p><div class="choice-grid" id="flightChoices"></div></div><div class="choice-section"><h3>Overnattingssteder</h3><p class="choice-intro">Velg ett sted. Prisene vises per person for hele oppholdet.</p><div class="choice-grid" id="stayChoices"></div></div><div class="columns"><div class="content-grid"><section class="info"><h3>Strender og badeplasser</h3><ul>${p.beaches.map(x=>`<li>${x}</li>`).join('')}</ul></section><section class="info"><h3>By og nærområde</h3><p>${p.town}</p></section><section class="info"><h3>Opplevelser</h3><ul>${p.activities.map(x=>`<li>${x}</li>`).join('')}</ul></section><section class="info"><h3>Restauranter</h3><ul>${p.food.map(x=>`<li>${x}</li>`).join('')}</ul></section><section class="info"><h3>Uteliv</h3><p>${p.night}</p></section><section class="info"><h3>Fly og reise</h3><p><b>Flyplass:</b> ${p.airport}<br>${p.route}</p><ul><li><b>Juni 23.–30.:</b> ${travelCosts[p.id].flight_june}</li><li><b>August 1.–8.:</b> ${travelCosts[p.id].flight_aug}</li></ul><p class="muted" style="margin-top:8px">Prisindikasjon for 9 reisende fra tidligere søk. Bagasje, setevalg og endelig reiserute kan komme i tillegg.</p></section><section class="info"><h3>Fordeler</h3><p>${p.pros}</p></section><section class="info"><h3>Vær oppmerksom på</h3><p>${p.cons}</p></section></div><aside class="sidebox"><div class="eyebrow">Plassering</div><h3>${p.name}</h3><div>${p.flag} ${p.country}</div><div class="mini-map" id="miniMap"></div><p class="muted" style="margin:10px 0 0">Kartdata fra OpenStreetMap.</p><div style="margin-top:18px"><div class="eyebrow">Transport</div><p class="muted">${travelCosts[p.id].transfer}</p></div></aside></div></div>`;renderChoiceCards(p);const map=L.map('miniMap',{scrollWheelZoom:false}).setView(p.coords,10);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(map);L.marker(p.coords).addTo(map).bindPopup(`<b>${p.name}</b><br>${p.country}`).openPopup();setTimeout(()=>map.invalidateSize(),100);}
+function renderDestination(){const p=places.find(x=>x.id===selected);document.getElementById('destination').innerHTML=`<div class="dest-hero" style="background-image:url('${p.image}')"><div class="dest-heading"><h2>${p.name}</h2><div>${p.flag} ${p.country} · ${p.tag}</div></div></div><div class="dest-body"><p class="lead">${p.intro}</p><div class="dest-section-intro"><p class="muted">${p.airport} · ${p.route}</p></div><div class="columns"><div class="content-grid"><section class="info"><h3>Strender og badeplasser</h3><ul>${p.beaches.map(x=>`<li>${x}</li>`).join('')}</ul></section><section class="info"><h3>By og nærområde</h3><p>${p.town}</p></section><section class="info"><h3>Opplevelser</h3><ul>${p.activities.map(x=>`<li>${x}</li>`).join('')}</ul></section><section class="info"><h3>Restauranter</h3><ul>${p.food.map(x=>`<li>${x}</li>`).join('')}</ul></section><section class="info"><h3>Uteliv</h3><p>${p.night}</p></section><section class="info"><h3>Fordeler</h3><p>${p.pros}</p></section><section class="info"><h3>Vær oppmerksom på</h3><p>${p.cons}</p></section></div><aside class="sidebox"><div class="eyebrow">Plassering</div><h3>${p.name}</h3><div>${p.flag} ${p.country}</div><div class="mini-map" id="miniMap"></div><p class="muted" style="margin:10px 0 0">Kartdata fra OpenStreetMap.</p><div style="margin-top:18px"><div class="eyebrow">Transport</div><p class="muted">${travelCosts[p.id].transfer}</p></div></aside></div>
+<div class="choice-section"><h3>Flyalternativer</h3><p class="choice-intro">Velg flyreise. Prisene vises per person for ni reisende.</p><div class="choice-grid" id="flightChoices"></div></div>
+<div class="choice-section"><h3>Overnattingssteder</h3><p class="choice-intro">Velg ett sted. Prisene vises per person for hele oppholdet.</p><div class="choice-grid" id="stayChoices"></div></div>
+</div>`;renderChoiceCards(p);const map=L.map('miniMap',{scrollWheelZoom:false}).setView(p.coords,10);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(map);L.marker(p.coords).addTo(map).bindPopup(`<b>${p.name}</b><br>${p.country}`).openPopup();setTimeout(()=>map.invalidateSize(),100);}
 function initOverview(){const map=L.map('overviewMap');L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(map);const markers=places.map(p=>L.marker(p.coords).addTo(map).bindPopup(`<b>${p.name}</b><br>${p.country}`));map.fitBounds(L.featureGroup(markers).getBounds().pad(0.12));}
-cards();renderTabs();renderDestination();initOverview();
+cards();renderDestination();initOverview();
 ['people','budgetTarget','flightCost','stayCost','foodCost','otherCost'].forEach(id=>document.getElementById(id).addEventListener('input',updateBudget));
 updateBudget();
 </script>
