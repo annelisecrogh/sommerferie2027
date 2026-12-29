@@ -364,6 +364,7 @@ const photoEl=id=>document.getElementById(id);
 /* Image studio: selections preserve the precise file URL, author, source page and license. */
 const PHOTO_SELECTION_KEY='sommerferie27_image_selections_v1';
 const photoCategoryLabels={beaches:'Strender og badeplasser',town:'By og nærområde',activities:'Opplevelser',dining:'Restauranter og uteliv'};
+const photoFallbackTerms={beaches:'sandy beach bay coastline sea',town:'historic old town streets architecture',activities:'outdoor adventure activity boat excursion',dining:'outdoor cafe restaurant terrace waterfront square'};
 const photoStudioConfig={
  omis:{label:'Omiš / Duće',queries:{beaches:['Duće Croatia sandy beach','Duce Omis beach Adriatic Croatia'],town:['Omiš old town historic streets Croatia','Omis Croatia old town architecture alley'],activities:['Cetina river zipline Omis Croatia','Cetina rafting Omis Croatia group'],dining:['Omis Croatia old town square cafe outdoor terrace','Omis harbor waterfront restaurant promenade']}},
  antibes:{label:'Antibes / Juan-les-Pins',queries:{beaches:['Plage de la Gravette Antibes beach','Juan les Pins sandy beach France'],town:['Vieil Antibes old town streets','Antibes historic old town architecture France'],activities:['Cap d Antibes coastal path France','Antibes coastal boat excursion Côte d Azur'],dining:['Antibes old town outdoor cafe terrace','Antibes port Vauban waterfront restaurants']}},
@@ -436,7 +437,7 @@ async function loadPhotoCandidates(){
  photoSearchBusy=true;grid.innerHTML='<div class="photo-empty">Søker etter bildefiler med dokumentert bruksrett …</div>';
  status.textContent='Søker på Wikimedia Commons etter '+config.label+' · '+photoCategoryLabels[category].toLowerCase()+' …';
  try{
-  const queries=config.queries[category];
+  const queries=[...config.queries[category],config.label+' '+photoFallbackTerms[category]];
   let all=[];
   for(const query of queries){
    const batch=await fetchCommonsPhotoBatch(query);
