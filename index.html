@@ -159,6 +159,14 @@ main{max-width:1440px;padding:56px clamp(18px,5vw,72px) 76px}
 .photo-candidate.selected .photo-card-actions button{background:#e8eee8;color:var(--green);border:1px solid #cbd9cd}
 .photo-empty{grid-column:1/-1;padding:24px;background:#fff;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:13px;text-align:center}
 .photo-saved-section{border-top:1px solid var(--line);margin-top:24px;padding-top:20px}
+.photo-external-entry{margin-top:22px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:13px}
+.photo-external-entry h3{font:500 21px Georgia,serif;margin:4px 0 6px}
+.photo-external-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:13px 0}
+.photo-external-fields label{display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:650}
+.photo-external-fields label:last-child{grid-column:1/-1}
+.photo-external-fields input{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit;color:var(--ink);background:#fff}
+@media(max-width:520px){.photo-external-fields{grid-template-columns:1fr}.photo-external-fields label:last-child{grid-column:auto}}
+
 .photo-saved-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .photo-saved-heading h3{font:500 24px Georgia,serif;margin:3px 0 5px}
 .photo-saved-heading p{font-size:12px;color:var(--muted);margin:0}
@@ -213,7 +221,7 @@ main{max-width:1440px;padding:56px clamp(18px,5vw,72px) 76px}
 <div id="photoStudio" aria-hidden="true">
  <div class="photo-studio-shell" role="dialog" aria-modal="true" aria-labelledby="photoStudioTitle">
   <div class="photo-studio-header">
-   <div><div class="eyebrow">Sommerferie 2027 · Bildeverksted</div><h2 id="photoStudioTitle">Velg de faktiske bildene</h2><p>Bildene hentes fra Wikimedia Commons. Fotograf, lisens og originalkilde følger med hvert bilde.</p></div>
+   <div><div class="eyebrow">Sommerferie 2027 · Bildeverksted</div><h2 id="photoStudioTitle">Velg de faktiske bildene</h2><p>Bildene hentes fra Openverse og Wikimedia Commons. Du kan også søke hos reise- og hotellsider. Fotograf, kilde og rettighetsstatus følger med hvert forslag.</p></div>
    <button type="button" class="btn light" onclick="closePhotoStudio()">Lukk ✕</button>
   </div>
   <div class="photo-studio-controls">
@@ -240,7 +248,19 @@ main{max-width:1440px;padding:56px clamp(18px,5vw,72px) 76px}
   <div id="photoCandidateGrid" class="photo-candidate-grid">
    <div class="photo-empty">Åpne bildeverkstedet for å hente bildeforslag.</div>
   </div>
-  <section class="photo-saved-section">
+  <section class="photo-external-entry">
+ <div class="eyebrow">Eksterne bildekilder</div>
+ <h3>Fant du et bilde hos et hotell eller en reiseside?</h3>
+ <p class="photo-storage-note">Lim inn direkte bildeadresse og lenken til siden der bildet ligger. Bildet lagres som en kandidat med rettighetsstatus «ikke avklart» til vi har undersøkt tillatelsen.</p>
+ <div class="photo-external-fields">
+  <label>Direkte bildeadresse<input id="photoExternalImageUrl" type="url" placeholder="https://…/bilde.jpg"></label>
+  <label>Lenke til siden med bildet<input id="photoExternalSourceUrl" type="url" placeholder="https://…/hotell-eller-reiseside"></label>
+  <label>Fotograf (om kjent)<input id="photoExternalCreator" type="text" placeholder="Navn på fotograf"></label>
+ </div>
+ <button type="button" class="btn secondary" onclick="saveExternalPhotoCandidate()">Lagre ekstern bildekandidat</button>
+ <div id="photoExternalStatus" class="photo-save-status" role="status"></div>
+</section>
+<section class="photo-saved-section">
    <div class="photo-saved-heading"><div><div class="eyebrow">Dine valg</div><h3>Valgte originalbilder</h3><p>Du velger ett bilde per kategori. Et nytt valg erstatter det forrige i samme kategori.</p></div><span id="photoSavedCount" class="photo-count">0 valgt</span></div>
    <div id="photoSavedList" class="photo-saved-list"><p class="photo-empty">Ingen bilder er valgt ennå.</p></div>
    <div class="photo-export-row">
@@ -398,15 +418,16 @@ function stripPhotoMarkup(value){
  const el=document.createElement('div');el.innerHTML=String(value??'');return (el.textContent||el.innerText||'').replace(/\s+/g,' ').trim();
 }
 function photoRightsInfo(raw){
- const license=stripPhotoMarkup(raw).toLowerCase().replace(/\s+/g,'').replace(/^creativecommons[- ]?/,'');
- if(['cc0','cc01.0','pdm','publicdomain','publicdomainmark','pd'].includes(license))return {label:'Public domain / CC0',status:'open',note:'Kan brukes. Behold gjerne kreditering dersom den er oppgitt.'};
- if(['by','by1.0','by2.0','by2.5','by3.0','by4.0'].includes(license))return {label:'CC BY · kreditering',status:'open',note:'Kan brukes med korrekt kreditering og lisenslenke.'};
- if(license.startsWith('by-sa')||license.startsWith('ccby-sa'))return {label:'CC BY-SA · del på samme vilkår',status:'open',note:'Kan brukes med kreditering og samme lisensvilkår.'};
- if(license.startsWith('by-nc')||license.startsWith('ccby-nc'))return {label:'CC BY-NC · ikke-kommersiell',status:'review',note:'Lisensen begrenser kommersiell bruk. Må vurderes før publisering.'};
- if(license.startsWith('by-nd')||license.startsWith('ccby-nd'))return {label:'CC BY-ND · ingen bearbeiding',status:'review',note:'Lisensen begrenser bearbeiding. Må vurderes før eventuell beskjæring eller endring.'};
- if(license.startsWith('by'))return {label:'Creative Commons · kontroller vilkår',status:'review',note:'Lisensvilkårene må leses før bruk.'};
+ const license=stripPhotoMarkup(raw).toLowerCase().replace(/\\s+/g,'').replace(/^creativecommons[- ]?/,'');
+ const code=license.replace(/^cc(?=by)/,'');
+ if(code.startsWith('cc0')||code.startsWith('pdm')||['publicdomain','publicdomainmark','pd'].includes(code))return {label:'Public domain / CC0',status:'open',note:'Kan brukes. Behold gjerne kreditering dersom den er oppgitt.'};
+ if(/^by(?:[0-9]|$)/.test(code))return {label:'CC BY · kreditering',status:'open',note:'Kan brukes med korrekt kreditering og lisenslenke.'};
+ if(code.startsWith('by-sa'))return {label:'CC BY-SA · del på samme vilkår',status:'open',note:'Kan brukes med kreditering og samme lisensvilkår.'};
+ if(code.startsWith('by-nc'))return {label:'CC BY-NC · ikke-kommersiell',status:'review',note:'Lisensen begrenser kommersiell bruk. Må vurderes før publisering.'};
+ if(code.startsWith('by-nd'))return {label:'CC BY-ND · ingen bearbeiding',status:'review',note:'Lisensen begrenser bearbeiding. Må vurderes før eventuell beskjæring eller endring.'};
+ if(code.startsWith('by'))return {label:'Creative Commons · kontroller vilkår',status:'review',note:'Lisensvilkårene må leses før bruk.'};
  if(license.includes('copyright')||license==='')return {label:'Rettigheter ikke avklart',status:'unknown',note:'Kilden er funnet, men bruksretten er ikke bekreftet. Krever tillatelse eller videre kontroll.'};
- return {label:stripPhotoMarkup(raw)||'Rettigheter ikke avklart',status:'review',note:'Lisensstatus må kontrolleres mot originalkilden før publisering.'};
+ return {label:stripPhotoMarkup(raw)||'Rettigheter ikke avklart',status:'review',note:'Lisensstatus må kontrolleres mot originalkilden før bruk.'};
 }
 function photoMeta(ext,key){return stripPhotoMarkup(ext&&ext[key]&&ext[key].value||'');}
 async function fetchOpenversePhotoBatch(query,destination,category){
@@ -546,6 +567,29 @@ function renderPhotoSavedList(){
   '<div class="photo-saved-item"><img src="'+photoHtmlEscape(item.thumbnailUrl)+'" alt=""><div><strong>'+photoHtmlEscape(photoStudioConfig[item.destinationId]?.label||item.destinationId)+' · '+photoHtmlEscape(photoCategoryLabels[item.categoryId]||item.categoryId)+'</strong><small>'+photoHtmlEscape(item.fileTitle)+'</small><small>'+photoHtmlEscape(item.photographer)+' · '+photoHtmlEscape(item.rightsLabel||item.licenseName)+'</small></div><button class="photo-remove" type="button" data-photo-remove="'+photoHtmlEscape(key)+'" aria-label="Fjern bildevalg">✕</button></div>'
  ).join('');
  photoEl('photoSavedList').querySelectorAll('[data-photo-remove]').forEach(button=>button.addEventListener('click',()=>removePhotoSelection(button.dataset.photoRemove)));
+}
+function saveExternalPhotoCandidate(){
+ const imageInput=photoEl('photoExternalImageUrl'),sourceInput=photoEl('photoExternalSourceUrl'),creatorInput=photoEl('photoExternalCreator'),status=photoEl('photoExternalStatus');
+ const imageUrl=imageInput.value.trim(),sourceUrl=sourceInput.value.trim(),creator=creatorInput.value.trim();
+ const validHttpUrl=value=>{try{const url=new URL(value);return url.protocol==='http:'||url.protocol==='https:';}catch(err){return false;}};
+ if(!validHttpUrl(imageUrl)||!validHttpUrl(sourceUrl)){
+  status.textContent='Legg inn en gyldig direkte bildeadresse og en gyldig lenke til kildesiden.';
+  return;
+ }
+ const destination=photoEl('photoDestinationSelect').value,category=activePhotoCategory;
+ const candidate={
+  id:'external-'+Date.now(),destinationId:destination,categoryId:category,
+  fileTitle:'Ekstern bildekandidat',originalImageUrl:imageUrl,thumbnailUrl:imageUrl,
+  sourcePageUrl:sourceUrl,photographer:creator||'Fotograf ikke oppgitt',
+  licenseName:'Rettigheter ikke avklart',licenseUrl:'',provider:'Ekstern nettside',
+  rightsStatus:'unknown',rightsLabel:'Tillatelse må avklares',
+  rightsNote:'Kildehenvisning alene gir ikke publiseringstillatelse. Be om tillatelse eller finn dokumenterte vilkår.',
+  selectedAt:new Date().toISOString()
+ };
+ photoSelections[photoSlotKey(destination,category)]=candidate;
+ savePhotoSelections();
+ status.textContent='Ekstern bildekandidat er lagret for '+photoStudioConfig[destination].label+' · '+photoCategoryLabels[category]+'. Den er ikke klar for publisering før rettighetene er avklart.';
+ imageInput.value='';sourceInput.value='';creatorInput.value='';
 }
 function setPhotoCategory(category){
  if(!photoCategoryLabels[category])return;
