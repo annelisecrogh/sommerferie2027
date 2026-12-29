@@ -418,9 +418,9 @@ function stripPhotoMarkup(value){
  const el=document.createElement('div');el.innerHTML=String(value??'');return (el.textContent||el.innerText||'').replace(/\s+/g,' ').trim();
 }
 function photoRightsInfo(raw){
- const license=stripPhotoMarkup(raw).toLowerCase().replace(/\\s+/g,'').replace(/^creativecommons[- ]?/,'');
+ const license=stripPhotoMarkup(raw).toLowerCase().replace(/\s+/g,'').replace(/^creativecommons[- ]?/,'');
  const code=license.replace(/^cc(?=by)/,'');
- if(code.startsWith('cc0')||code.startsWith('pdm')||['publicdomain','publicdomainmark','pd'].includes(code))return {label:'Public domain / CC0',status:'open',note:'Kan brukes. Behold gjerne kreditering dersom den er oppgitt.'};
+ if(code.startsWith('cc0')||code.startsWith('pdm')||code.startsWith('publicdomain')||code==='pd')return {label:'Public domain / CC0',status:'open',note:'Kan brukes. Behold gjerne kreditering dersom den er oppgitt.'};
  if(/^by(?:[0-9]|$)/.test(code))return {label:'CC BY · kreditering',status:'open',note:'Kan brukes med korrekt kreditering og lisenslenke.'};
  if(code.startsWith('by-sa'))return {label:'CC BY-SA · del på samme vilkår',status:'open',note:'Kan brukes med kreditering og samme lisensvilkår.'};
  if(code.startsWith('by-nc'))return {label:'CC BY-NC · ikke-kommersiell',status:'review',note:'Lisensen begrenser kommersiell bruk. Må vurderes før publisering.'};
