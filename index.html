@@ -360,6 +360,7 @@ initOverview();
 // Start med oversikten; destinasjonssider rendres først når brukeren åpner et kort.
 
 
+const photoEl=id=>document.getElementById(id);
 /* Image studio: selections preserve the precise file URL, author, source page and license. */
 const PHOTO_SELECTION_KEY='sommerferie27_image_selections_v1';
 const photoCategoryLabels={beaches:'Strender og badeplasser',town:'By og nærområde',activities:'Opplevelser',dining:'Restauranter og uteliv'};
@@ -381,8 +382,8 @@ function readPhotoSelections(){
 }
 function savePhotoSelections(){
  const data={schemaVersion:1,updatedAt:new Date().toISOString(),selections:photoSelections};
- try{localStorage.setItem(PHOTO_SELECTION_KEY,JSON.stringify(data));$('photoSaveStatus').textContent='Valgene er lagret i denne nettleseren.';}
- catch(err){$('photoSaveStatus').textContent='Nettleseren kunne ikke lagre lokalt. Last ned JSON-kopien for å ta vare på valgene.';}
+ try{localStorage.setItem(PHOTO_SELECTION_KEY,JSON.stringify(data));photoEl('photoSaveStatus').textContent='Valgene er lagret i denne nettleseren.';}
+ catch(err){photoEl('photoSaveStatus').textContent='Nettleseren kunne ikke lagre lokalt. Last ned JSON-kopien for å ta vare på valgene.';}
  renderPhotoSavedList();
 }
 function photoSlotKey(destination,category){return destination+'|'+category;}
@@ -412,7 +413,7 @@ async function fetchCommonsPhotoBatch(query){
   const title=String(page.title||'').replace(/^File:/,'');
   return {
    id:'commons-'+page.pageid,
-   destinationId:$('photoDestinationSelect').value,
+   destinationId:photoEl('photoDestinationSelect').value,
    categoryId:activePhotoCategory,
    fileTitle:title,
    originalImageUrl:info.url,
@@ -429,9 +430,9 @@ async function fetchCommonsPhotoBatch(query){
 }
 async function loadPhotoCandidates(){
  if(photoSearchBusy)return;
- const destination=$('photoDestinationSelect').value,category=activePhotoCategory;
+ const destination=photoEl('photoDestinationSelect').value,category=activePhotoCategory;
  const config=photoStudioConfig[destination];if(!config)return;
- const status=$('photoSearchStatus'),grid=$('photoCandidateGrid');
+ const status=photoEl('photoSearchStatus'),grid=photoEl('photoCandidateGrid');
  photoSearchBusy=true;grid.innerHTML='<div class="photo-empty">Søker etter bildefiler med dokumentert bruksrett …</div>';
  status.textContent='Søker på Wikimedia Commons etter '+config.label+' · '+photoCategoryLabels[category].toLowerCase()+' …';
  try{
@@ -457,9 +458,9 @@ async function loadPhotoCandidates(){
  }finally{photoSearchBusy=false;}
 }
 function renderPhotoCandidates(){
- const destination=$('photoDestinationSelect').value;
+ const destination=photoEl('photoDestinationSelect').value;
  const saved=photoSelections[photoSlotKey(destination,activePhotoCategory)];
- const grid=$('photoCandidateGrid');
+ const grid=photoEl('photoCandidateGrid');
  if(!photoSearchResults.length){grid.innerHTML='<div class="photo-empty">Ingen kandidater å vise.</div>';return;}
  grid.innerHTML=photoSearchResults.map(item=>{
   const chosen=!!saved&&saved.id===item.id;
@@ -488,13 +489,13 @@ function removePhotoSelection(key){
 }
 function renderPhotoSavedList(){
  const entries=Object.entries(photoSelections);
- $('photoSavedCount').textContent=entries.length+' valgt';
- $('photoExportButton').disabled=entries.length===0;
- if(!entries.length){$('photoSavedList').innerHTML='<p class="photo-empty">Ingen bilder er valgt ennå.</p>';return;}
- $('photoSavedList').innerHTML=entries.sort((a,b)=>a[0].localeCompare(b[0])).map(([key,item])=>
+ photoEl('photoSavedCount').textContent=entries.length+' valgt';
+ photoEl('photoExportButton').disabled=entries.length===0;
+ if(!entries.length){photoEl('photoSavedList').innerHTML='<p class="photo-empty">Ingen bilder er valgt ennå.</p>';return;}
+ photoEl('photoSavedList').innerHTML=entries.sort((a,b)=>a[0].localeCompare(b[0])).map(([key,item])=>
   '<div class="photo-saved-item"><img src="'+photoHtmlEscape(item.thumbnailUrl)+'" alt=""><div><strong>'+photoHtmlEscape(photoStudioConfig[item.destinationId]?.label||item.destinationId)+' · '+photoHtmlEscape(photoCategoryLabels[item.categoryId]||item.categoryId)+'</strong><small>'+photoHtmlEscape(item.fileTitle)+'</small><small>'+photoHtmlEscape(item.photographer)+' · '+photoHtmlEscape(item.licenseName)+'</small></div><button class="photo-remove" type="button" data-photo-remove="'+photoHtmlEscape(key)+'" aria-label="Fjern bildevalg">✕</button></div>'
  ).join('');
- $('photoSavedList').querySelectorAll('[data-photo-remove]').forEach(button=>button.addEventListener('click',()=>removePhotoSelection(button.dataset.photoRemove)));
+ photoEl('photoSavedList').querySelectorAll('[data-photo-remove]').forEach(button=>button.addEventListener('click',()=>removePhotoSelection(button.dataset.photoRemove)));
 }
 function setPhotoCategory(category){
  if(!photoCategoryLabels[category])return;
@@ -503,11 +504,11 @@ function setPhotoCategory(category){
  loadPhotoCandidates();
 }
 function openPhotoStudio(){
- $('photoStudio').classList.add('open');$('photoStudio').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+ photoEl('photoStudio').classList.add('open');photoEl('photoStudio').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
  readPhotoSelections();renderPhotoSavedList();loadPhotoCandidates();
 }
 function closePhotoStudio(){
- $('photoStudio').classList.remove('open');$('photoStudio').setAttribute('aria-hidden','true');document.body.style.overflow='';
+ photoEl('photoStudio').classList.remove('open');photoEl('photoStudio').setAttribute('aria-hidden','true');document.body.style.overflow='';
 }
 function clearPhotoSelections(){
  if(!Object.keys(photoSelections).length)return;
@@ -519,10 +520,10 @@ function downloadPhotoSelections(){
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob),anchor=document.createElement('a');
  anchor.href=url;anchor.download='sommerferie2027-bildevalg.json';document.body.appendChild(anchor);anchor.click();anchor.remove();URL.revokeObjectURL(url);
- $('photoSaveStatus').textContent='JSON-kopi lastet ned. Filen inneholder de nøyaktige bildelenkene og lisensdataene.';
+ photoEl('photoSaveStatus').textContent='JSON-kopi lastet ned. Filen inneholder de nøyaktige bildelenkene og lisensdataene.';
 }
-$('photoStudio').addEventListener('click',event=>{if(event.target.id==='photoStudio')closePhotoStudio();});
-document.addEventListener('keydown',event=>{if(event.key==='Escape'&&$('photoStudio').classList.contains('open'))closePhotoStudio();});
+photoEl('photoStudio').addEventListener('click',event=>{if(event.target.id==='photoStudio')closePhotoStudio();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&photoEl('photoStudio').classList.contains('open'))closePhotoStudio();});
 readPhotoSelections();
 renderPhotoSavedList();
 
