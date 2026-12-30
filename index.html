@@ -189,24 +189,21 @@ main{max-width:1440px;padding:56px clamp(18px,5vw,72px) 76px}
 .climate-panel{margin-top:17px;padding:13px 12px;background:#f4f6f0;border:1px solid #e0e7dc;border-radius:13px;}
 .climate-panel h4{font:500 20px/1.15 Georgia,serif;margin:4px 0 5px;color:var(--ink);}
 .climate-intro{font-size:11px;line-height:1.4;color:var(--muted);margin:0 0 12px;}
-.climate-location+.climate-location{border-top:1px solid #dfe5da;margin-top:13px;padding-top:11px;}
+.climate-location+.climate-location{border-top:1px solid #dfe5da;margin-top:12px;padding-top:10px;}
 .climate-location h5{font:700 12px/1.3 system-ui,sans-serif;color:var(--green);margin:0 0 8px;}
-.climate-month-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
-.climate-month{background:white;border:1px solid #e7e9e1;border-radius:9px;padding:8px 6px;min-width:0;}
-.climate-month-name{font:700 11px system-ui,sans-serif;color:var(--ink);margin-bottom:8px;}
-.climate-metric{margin-top:7px;}
-.climate-metric-head{display:flex;justify-content:space-between;align-items:center;gap:3px;font-size:10px;color:var(--muted);}
-.climate-metric-head strong{font-size:12px;color:var(--ink);font-variant-numeric:tabular-nums;}
-.climate-meter{height:5px;margin-top:3px;border-radius:8px;background:#edf0ea;overflow:hidden;}
-.climate-meter span{height:100%;display:block;border-radius:8px;background:#d5a96c;}
-.climate-meter.night span{background:#8196a6;}
-.climate-meter.sea span{background:#5a9eaf;}
-.climate-extra{display:flex;justify-content:space-between;align-items:center;gap:2px;border-top:1px solid #edf0ea;margin-top:7px;padding-top:6px;font-size:9px;color:var(--muted);}
-.climate-extra strong{font-size:11px;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.climate-compact-grid{display:grid;gap:0;}
+.climate-row{display:grid;grid-template-columns:minmax(94px,1.35fr) repeat(3,minmax(0,1fr));align-items:center;min-height:34px;border-top:1px solid #e9ede6;}
+.climate-row>div:not(:first-child){text-align:center;font-variant-numeric:tabular-nums;}
+.climate-header{border-top:0;min-height:26px;font:700 10px system-ui,sans-serif;color:var(--muted);}
+.climate-label{display:flex;align-items:center;gap:6px;font-size:10px;line-height:1.15;color:var(--muted);font-weight:600;min-width:0;}
+.climate-icon{width:17px;flex:0 0 17px;text-align:center;font-size:13px;line-height:1;}
+.climate-value{font-size:12px;font-weight:750;color:var(--ink);white-space:nowrap;}
+
 .climate-method{font-size:10px;line-height:1.4;color:var(--muted);margin:10px 0 0;}
 .climate-sources{font-size:9px;line-height:1.45;color:var(--muted);margin-top:7px;}
 .climate-sources a{color:var(--green);text-decoration:underline;text-underline-offset:2px;}
 
+@media(max-width:520px){.climate-row{grid-template-columns:minmax(86px,1.25fr) repeat(3,minmax(0,1fr));min-height:32px;}.climate-label{font-size:9px;gap:4px;}.climate-icon{width:15px;flex-basis:15px;font-size:12px;}.climate-value{font-size:11px;}.climate-header{font-size:9px;}}
 </style>
 </head>
 <body class="portal-locked">
@@ -368,19 +365,24 @@ const climateData={"omis":{"note":"Historiske månedsmiddel 1995–2024. Soltime
 function renderClimate(id){
  const climate=climateData[id];
  const locations=climate.locations.map(location=>{
-  const months=location.months.map(month=>{
-   const meter=(value,max,kind)=>'<div class="climate-meter '+kind+'"><span style="width:'+Math.max(2,Math.min(100,(value/max)*100))+'%"></span></div>';
-   return '<div class="climate-month"><div class="climate-month-name">'+month.m+'</div>'+
-    '<div class="climate-metric"><div class="climate-metric-head"><span>Dag</span><strong>'+month.day.toFixed(0)+'°</strong></div>'+meter(month.day,35,'air')+'</div>'+
-    '<div class="climate-metric"><div class="climate-metric-head"><span>Natt</span><strong>'+month.night.toFixed(0)+'°</strong></div>'+meter(month.night,35,'night')+'</div>'+
-    '<div class="climate-metric"><div class="climate-metric-head"><span>Sjø</span><strong>'+month.sea.toFixed(0)+'°</strong></div>'+meter(month.sea,30,'sea')+'</div>'+
-    '<div class="climate-extra"><span>Regndager</span><strong>'+month.rain.toLocaleString("nb-NO",{maximumFractionDigits:1})+'</strong></div>'+
-    (month.sun!==undefined?'<div class="climate-extra"><span>Soltimer/dag</span><strong>'+month.sun.toLocaleString("nb-NO",{maximumFractionDigits:1})+' t</strong></div>':'')+
-   '</div>';
+  const headers='<div class="climate-row climate-header"><div></div>'+location.months.map(month=>'<div>'+month.m+'</div>').join('')+'</div>';
+  const metrics=[
+   {key:'day',icon:'🌤️',label:'Dag',format:v=>v.toFixed(0)+'°'},
+   {key:'night',icon:'🌙',label:'Natt',format:v=>v.toFixed(0)+'°'},
+   {key:'sea',icon:'🌊',label:'Sjø',format:v=>v.toFixed(0)+'°'},
+   {key:'rain',icon:'🌧️',label:'Regndager',format:v=>v.toLocaleString("nb-NO",{maximumFractionDigits:1})+' d'},
+   {key:'sun',icon:'☀️',label:'Soltimer/dag',format:v=>v.toLocaleString("nb-NO",{maximumFractionDigits:1})+' t'}
+  ];
+  const rows=metrics.map(metric=>{
+   const values=location.months.map(month=>{
+    const value=month[metric.key];
+    return '<div class="climate-value">'+(value===undefined||value===null?'–':metric.format(value))+'</div>';
+   }).join('');
+   return '<div class="climate-row"><div class="climate-label"><span class="climate-icon" aria-hidden="true">'+metric.icon+'</span><span>'+metric.label+'</span></div>'+values+'</div>';
   }).join('');
-  return '<div class="climate-location"><h5>'+location.label+'</h5><div class="climate-month-grid">'+months+'</div></div>';
+  return '<div class="climate-location"><h5>'+location.label+'</h5><div class="climate-compact-grid">'+headers+rows+'</div></div>';
  }).join('');
- return '<section class="climate-panel"><div class="eyebrow">Sommerklima</div><h4>Typisk vær i juni–august</h4><p class="climate-intro">Gjennomsnittlige dag- og nattetemperaturer, sjøtemperatur og regndager.</p>'+locations+'<p class="climate-method">'+climate.note+'</p><div class="climate-sources">Kilder: '+climate.sources.map((source,i)=>(i?' · ':'')+'<a href="'+source[1]+'" target="_blank" rel="noopener noreferrer">'+source[0]+'</a>').join('')+'</div></section>';
+ return '<section class="climate-panel"><div class="eyebrow">Sommerklima</div><h4>Typisk vær i juni–august</h4><p class="climate-intro">Månedsmiddel for temperatur, sjø, regndager og soltimer.</p>'+locations+'<p class="climate-method">'+climate.note+'</p><div class="climate-sources">Kilder: '+climate.sources.map((source,i)=>(i?' · ':'')+'<a href="'+source[1]+'" target="_blank" rel="noopener noreferrer">'+source[0]+'</a>').join('')+'</div></section>';
 }
 function renderDestination(){
  const p=places.find(x=>x.id===selected),v=destinationVisuals[p.id],linkItems=usefulLinks[p.id];
