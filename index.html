@@ -292,17 +292,17 @@ function renderClimate(id){
   return '<div class="climate-location"><h5>'+location.label+'</h5><div class="climate-compact-grid">'+headers+rows+'</div></div>';
  }).join('');
  const heatDays={
-  omis:[{label:'Split / Omiš',counts:[0,0,0]}],
-  antibes:[{label:'Nice / Antibes',counts:[0,0,1]}],
-  puglia:[{label:'Bari / Puglia',counts:[1,1,1]}],
-  sardinia:[{label:'Alghero',counts:[0,0,0]},{label:'Olbia / San Teodoro',counts:[0,0,0]}],
-  liguria:[{label:'Genova / Liguria',counts:[0,0,0]}],
-  agadir:[{label:'Agadir',counts:[0,5,3]}]
+  omis:[{label:'Split / Omiš',counts:[0,0,1]}],
+  antibes:[{label:'Nice / Antibes',counts:[0,3,8]}],
+  puglia:[{label:'Bari / Puglia',counts:[2,5,7]}],
+  sardinia:[{label:'Alghero',counts:[1,3,4]},{label:'Olbia / San Teodoro',counts:[0,1,4]}],
+  liguria:[{label:'Genova / Liguria',counts:[0,3,4]}],
+  agadir:[{label:'Agadir',counts:[0,8,4]}]
  };
  const heatEntries=(heatDays[id]||[]).map(entry=>
-  '<div class="heat-record"><div class="heat-record-label">'+entry.label+'</div><div class="heat-record-main">'+[2024,2025,2026].map((year,i)=>'<span><strong>'+entry.counts[i]+'</strong><small>'+year+'</small></span>').join('')+'</div><p>Antall dager med dagmaks over 35 °C i perioden 23.–30. juni.</p></div>'
+  '<div class="heat-record"><div class="heat-record-label">'+entry.label+'</div><div class="heat-record-main">'+[2024,2025,2026].map((year,i)=>'<span><strong>'+entry.counts[i]+'</strong><small>'+year+'</small></span>').join('')+'</div><p>Antall dager med dagmaks over 32 °C i perioden 23.–30. juni.</p></div>'
  ).join('');
- const heatHtml='<section class="climate-heat"><div class="eyebrow">Historisk varme · 23.–30. juni 2024–2026</div><h4>Hvor mange dager over 35 °C?</h4>'+heatEntries+'<p class="climate-intro">Beregnet fra ERA5-data. Verdiene representerer et rutenett på ca. 25 km og er ikke lokale stasjonsmålinger.</p></section>';
+ const heatHtml='<section class="climate-heat"><div class="eyebrow">Historisk varme · 23.–30. juni 2024–2026</div><h4>Hvor mange dager over 32 °C?</h4>'+heatEntries+'<p class="climate-intro">Beregnet fra ERA5-data. Verdiene representerer et rutenett på ca. 25 km og er ikke lokale stasjonsmålinger.</p></section>';
  return '<section class="climate-panel"><div class="eyebrow">Sommerklima</div><h4>Typisk vær i juni–august</h4><p class="climate-intro">Månedsmiddel for temperatur, sjø, regndager og soltimer.</p>'+locations+heatHtml+'</section>';
 }
 function renderDestination(){
