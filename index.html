@@ -351,7 +351,7 @@ async function familyApi(action,data={},token=''){
  if(token)headers.Authorization='Bearer '+token;
  const r=await fetch(FAMILY_API,{method:'POST',headers,body:JSON.stringify({action,...data})});
  let d={};try{d=await r.json()}catch{}
- if(!r.ok)throw new Error(d.error||'Noe gikk galt ('+r.status+')');
+ if(!r.ok)throw new Error(d.error==='Voting is closed'?'Avstemningen er stengt. Du kan ikke gi eller endre vurderinger nå.':(d.error||'Noe gikk galt ('+r.status+')'));
  return d;
 }
 function fillNames(){['loginName','setupName','adminMember'].forEach(id=>$(id).innerHTML='<option value="">Velg navn</option>'+FAMILY_NAMES.map(n=>`<option>${esc(n)}</option>`).join(''));$('itemDestination').innerHTML=places.filter(p=>true).map(p=>`<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('');}
