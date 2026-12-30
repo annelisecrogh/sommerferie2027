@@ -305,7 +305,7 @@ function renderDestination(){
  <aside class="sidebox"><div class="eyebrow">Plassering</div><h3>${p.name}</h3><div>${p.flag} ${p.country}</div><div class="mini-map" id="miniMap"></div><p class="muted" style="margin:10px 0 0">Kartdata fra OpenStreetMap.</p>${renderClimate(p.id)}
  <div class="useful-links"><div class="eyebrow">Nyttige linker</div><ul>${linkItems.map(l=>`<li><a href="${l[1]}" target="_blank" rel="noopener noreferrer">${l[0]} ↗</a></li>`).join('')}</ul></div>
  </aside></div>
- <div class="choice-section"><h3>Flyalternativer</h3><p class="choice-intro">Velg flyreise. Prisene vises per person for ni reisende.</p><div class="choice-grid" id="flightChoices"></div></div>
+ <div class="choice-section"><h3>Flyalternativer</h3><p class="choice-intro">Velg flyreise. Pris vises per person og beregnet gruppetotal følger antall reisende i budsjettet.</p><div class="choice-grid" id="flightChoices"></div></div>
  <div class="choice-section"><h3>Overnattingssteder</h3><p class="choice-intro">Velg ett sted. Prisene vises per person for hele oppholdet.</p><div class="choice-grid" id="stayChoices"></div></div>
  <div class="choice-section budget-destination"><h3>Familiens budsjett</h3><p class="choice-intro">Velg fly og overnatting over. Prisene legges automatisk inn her. Legg til mat, transport og aktiviteter for å få et mer komplett estimat.</p>
  <div class="panel"><div class="fields">
