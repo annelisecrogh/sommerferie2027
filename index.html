@@ -291,10 +291,18 @@ function renderClimate(id){
   }).join('');
   return '<div class="climate-location"><h5>'+location.label+'</h5><div class="climate-compact-grid">'+headers+rows+'</div></div>';
  }).join('');
- const heatEntries=(climate.heat&&climate.heat.entries||[]).map(entry=>
-  '<div class="heat-record"><div class="heat-record-label">'+entry.label+'</div><div class="heat-record-main"><strong>'+entry.max.toLocaleString("nb-NO",{minimumFractionDigits:1,maximumFractionDigits:1})+' °C</strong><span>Høyeste dagmaks · '+entry.date+'</span></div><p>'+entry.description+'</p><div class="heat-record-sources">Datakilder: '+entry.sources.map((source,i)=>(i?' · ':'')+'<a href="'+source[1]+'" target="_blank" rel="noopener noreferrer">'+source[0]+'</a>').join('')+'</div></div>'
+ const heatDays={
+  omis:[{label:'Split / Omiš',counts:[0,0,0]}],
+  antibes:[{label:'Nice / Antibes',counts:[0,0,1]}],
+  puglia:[{label:'Bari / Puglia',counts:[1,1,1]}],
+  sardinia:[{label:'Alghero',counts:[0,0,0]},{label:'Olbia / San Teodoro',counts:[0,0,0]}],
+  liguria:[{label:'Genova / Liguria',counts:[0,0,0]}],
+  agadir:[{label:'Agadir',counts:[0,5,3]}]
+ };
+ const heatEntries=(heatDays[id]||[]).map(entry=>
+  '<div class="heat-record"><div class="heat-record-label">'+entry.label+'</div><div class="heat-record-main">'+[2024,2025,2026].map((year,i)=>'<span><strong>'+entry.counts[i]+'</strong><small>'+year+'</small></span>').join('')+'</div><p>Antall dager med dagmaks over 35 °C i perioden 23.–30. juni.</p></div>'
  ).join('');
- const heatHtml='<section class="climate-heat"><div class="eyebrow">Historisk varme · 23.–30. juni 2022–2026</div><h4>Hva har temperaturen vært på sitt høyeste?</h4>'+heatEntries+'</section>';
+ const heatHtml='<section class="climate-heat"><div class="eyebrow">Historisk varme · 23.–30. juni 2024–2026</div><h4>Hvor mange dager over 35 °C?</h4>'+heatEntries+'<p class="climate-intro">Beregnet fra ERA5-data. Verdiene representerer et rutenett på ca. 25 km og er ikke lokale stasjonsmålinger.</p></section>';
  return '<section class="climate-panel"><div class="eyebrow">Sommerklima</div><h4>Typisk vær i juni–august</h4><p class="climate-intro">Månedsmiddel for temperatur, sjø, regndager og soltimer.</p>'+locations+heatHtml+'</section>';
 }
 function renderDestination(){
