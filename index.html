@@ -139,6 +139,16 @@ main{max-width:1440px;padding:56px clamp(18px,5vw,72px) 76px}
 
 
 
+.climate-location{margin-top:13px;}
+.climate-location h5{font-size:12px;font-weight:750;color:var(--green);margin:0 0 7px;}
+.climate-compact-grid{display:grid;grid-template-columns:minmax(94px,1.25fr) repeat(3,minmax(0,1fr));gap:1px;background:#e5e9e1;border:1px solid #e5e9e1;border-radius:8px;overflow:hidden;font-variant-numeric:tabular-nums;}
+.climate-row{display:contents;}
+.climate-row>div{min-width:0;background:#fff;padding:7px 5px;font-size:10px;line-height:1.25;text-align:center;color:var(--ink);}
+.climate-row.climate-header>div{background:#f0f3ed;color:var(--green);font-size:10px;font-weight:750;}
+.climate-row .climate-label{display:flex;align-items:center;justify-content:flex-start;gap:5px;text-align:left;font-weight:650;color:#4c5c51;}
+.climate-icon{flex:0 0 15px;font-size:12px;text-align:center;}
+.climate-value{font-weight:650;}
+@media(max-width:520px){.climate-compact-grid{grid-template-columns:minmax(88px,1.2fr) repeat(3,minmax(0,1fr));}.climate-row>div{padding:7px 3px;font-size:9px;}.climate-row.climate-header>div{font-size:9px;}.climate-row .climate-label{gap:3px;}.climate-icon{flex-basis:13px;font-size:11px;}}
 .climate-heat{border-top:1px solid #dfe5da;margin-top:13px;padding-top:12px;}
 .climate-heat h4{font:500 17px/1.15 Georgia,serif;margin:4px 0 10px;color:var(--ink);}
 .heat-record{background:#fff;border:1px solid #e7e9e1;border-radius:9px;padding:10px;margin-top:8px;}
