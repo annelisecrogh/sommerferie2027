@@ -25,10 +25,25 @@ main{max-width:1240px;margin:auto;padding:30px clamp(16px,4vw,42px) 70px}.intro{
 
 /* Familieportal */
 body.portal-locked>header,body.portal-locked>main{display:none}
-#portalGate{position:fixed;inset:0;z-index:9999;background:var(--paper);display:grid;place-items:center;padding:20px}
+#portalGate{position:fixed;inset:0;z-index:9999;background:linear-gradient(112deg,rgba(13,31,28,.86) 0%,rgba(16,39,35,.62) 48%,rgba(17,39,36,.30) 100%),url('https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=2200&q=90') center 54%/cover no-repeat;display:grid;place-items:center;padding:24px;isolation:isolate}
+#portalGate:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,24,22,.35),transparent 38%,rgba(10,24,22,.12));z-index:-1}
 #portalGate[hidden]{display:none}
-.gate-card{width:min(100%,440px);background:white;border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:var(--shadow)}
-.gate-card h1{font:500 32px Georgia,serif;margin:0 0 8px}.gate-card p{color:var(--muted)}
+.gate-card{width:min(100%,490px);background:rgba(248,246,239,.94);border:1px solid rgba(255,255,255,.65);border-radius:4px;padding:clamp(27px,5vw,46px);box-shadow:0 28px 90px rgba(0,0,0,.28);backdrop-filter:blur(14px);text-align:left}
+.gate-eyebrow{font:700 10px/1.4 system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#8b7657;margin-bottom:23px}
+.gate-card h1{font:500 clamp(38px,6vw,54px)/.98 Georgia,serif;letter-spacing:-.045em;color:#203a33;margin:0;max-width:390px}
+.gate-card h1 span{color:#b38b59}
+.gate-subtitle{font:italic 17px/1.4 Georgia,serif;color:#69746c;margin-top:12px}
+.gate-divider{width:54px;height:1px;background:#b58d5c;margin:25px 0 20px}
+.gate-card p{font-size:14px;color:#46564e;margin:0 0 11px}
+#portalGateForm{display:grid;gap:10px}
+#portalPassword{width:100%;padding:14px 15px;border:1px solid #d8d8cd;border-radius:2px;background:rgba(255,255,255,.9);color:#203a33;font:15px system-ui,sans-serif;outline:none;box-shadow:inset 0 1px 2px rgba(20,40,30,.04)}
+#portalPassword::placeholder{color:#879088}
+#portalPassword:focus{border-color:#547767;box-shadow:0 0 0 3px rgba(84,119,103,.14)}
+#portalGateForm .btn{width:100%;margin:0;padding:14px 18px;border-radius:2px;background:#294f43;color:#fff;font:700 12px system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;display:flex;justify-content:center;align-items:center;gap:12px;transition:background .18s ease,transform .18s ease}
+#portalGateForm .btn:hover{background:#203f36;transform:translateY(-1px)}
+#gateStatus{margin-top:7px;color:#9a493d;min-height:18px;font-size:12px}
+.gate-footer{border-top:1px solid #deddd1;margin-top:22px;padding-top:13px;color:#8d8a7e;font:700 9px/1.4 system-ui,sans-serif;letter-spacing:.18em}
+@media(max-width:560px){#portalGate{padding:17px;background-position:58% center}.gate-card{padding:28px 23px}.gate-card h1{font-size:41px}.gate-subtitle{font-size:16px}}
 .portal-panel{margin-top:28px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
 .portal-panel h2{font:500 30px Georgia,serif;margin:4px 0 8px}.portal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.portal-form{border:1px solid var(--line);border-radius:15px;padding:16px}.portal-form h3{font:500 21px Georgia,serif;margin:0 0 8px}.portal-form label{display:block;font-size:12px;color:var(--muted);margin:9px 0 4px}.portal-form input,.portal-form select,.portal-form textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;background:white;color:var(--ink)}
 .portal-status{font-size:13px;margin-top:10px;color:var(--muted);min-height:20px}.portal-items{display:grid;gap:12px;margin-top:16px}.rating-item{border:1px solid var(--line);border-radius:14px;padding:14px}.rating-head{display:flex;justify-content:space-between;gap:12px;align-items:start}.rating-head h4{margin:0;font-size:17px}.rating-meta{font-size:12px;color:var(--muted)}.stars{display:flex;gap:3px;flex-wrap:wrap;margin:8px 0}.star{border:1px solid var(--line);background:white;border-radius:8px;padding:5px 9px;color:#b68b51;font-size:18px;line-height:1}.star.selected{background:#f6eddf;border-color:#c79b5e}.rating-results{font-size:12px;color:var(--muted);margin-top:8px}.rating-results span{display:inline-block;margin:3px 8px 3px 0}.admin-list{display:grid;gap:8px;margin-top:12px}.admin-row{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding:9px 0;font-size:13px}.pill-status{display:inline-block;border-radius:30px;background:var(--green2);color:var(--green);padding:4px 9px;font-size:12px}
@@ -129,11 +144,17 @@ main{max-width:1440px;padding:56px clamp(18px,5vw,72px) 76px}
 
 <div id="portalGate">
  <div class="gate-card">
-  <div class="eyebrow">Sommerferie 2027 · Familieportalen</div>
-  <h1>Velkommen!</h1>
-  <p>Portalen er forbeholdt familien. Skriv inn passordet for å fortsette:</p>
-  <form id="portalGateForm"><input id="portalPassword" type="password" autocomplete="current-password" aria-label="Passord" placeholder="Skriv inn passord" required style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px"><button class="btn" style="width:100%;margin-top:12px">Åpne familieportalen</button></form>
+  <div class="gate-eyebrow">PRIVATE FAMILY TRAVEL PLANNER · 2027</div>
+  <h1>The Travelling Circus<span>.</span></h1>
+  <div class="gate-subtitle">Our next summer adventure starts here.</div>
+  <div class="gate-divider"></div>
+  <p>Skriv inn passordet for å fortsette:</p>
+  <form id="portalGateForm">
+   <input id="portalPassword" type="password" autocomplete="current-password" aria-label="Passord" placeholder="Skriv inn passord" required>
+   <button class="btn" type="submit">Åpne portalen <span aria-hidden="true">↗</span></button>
+  </form>
   <div class="portal-status" id="gateStatus" role="status"></div>
+  <div class="gate-footer">CROGH VESTBØ · SOMMERFERIE 2027</div>
  </div>
 </div>
 
