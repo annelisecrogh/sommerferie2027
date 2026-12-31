@@ -50,7 +50,7 @@ body.portal-locked>header,body.portal-locked>main{display:none}
 @media(max-width:700px){.portal-grid{grid-template-columns:1fr}.portal-panel{padding:15px}.rating-head{display:block}}
 
 
-.choice-section{margin:26px 0 8px}.choice-section h3{font:500 27px Georgia,serif;margin:0 0 6px}.choice-intro{color:var(--muted);font-size:13px;margin:0 0 16px}.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.choice-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 5px 18px #20332f0a}.choice-card.selected{border:2px solid var(--green)}.choice-photo{height:150px;width:100%;object-fit:cover;display:block}.choice-content{padding:15px}.choice-card h4{font:600 20px Georgia,serif;margin:0 0 8px}.choice-meta{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px}.choice-pill{font-size:11px;border-radius:30px;padding:4px 9px;background:var(--green2);color:var(--green);font-weight:650}.choice-details{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;font-size:13px;color:var(--muted)}.choice-details b{display:block;color:var(--ink);font-size:12px}.choice-price{display:flex;align-items:end;justify-content:space-between;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;gap:8px}.choice-price strong{font-size:24px}.choice-price small{display:block;color:var(--muted);font-size:11px}.choice-select{border:0;border-radius:10px;background:var(--green);color:white;padding:10px 13px;font-size:12px;font-weight:700}.choice-warning{font-size:11px;color:#80633b;background:#f7f0e4;padding:8px 10px;border-radius:8px;margin-top:11px}@media(max-width:700px){.choice-grid{grid-template-columns:1fr}.choice-photo{height:180px}}
+.flight-add-tile{min-height:220px;border:1.5px dashed #b8c5bb;border-radius:16px;background:#fafbf8;color:var(--green);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px;text-align:center;cursor:pointer;transition:.18s}.flight-add-tile:hover{background:#eef3ed;border-color:var(--green)}.flight-add-plus{width:48px;height:48px;border:1px solid #aab9ad;border-radius:50%;display:grid;place-items:center;font:300 32px/1 Georgia,serif}.flight-add-title{font:500 19px Georgia,serif}.flight-form-wrap{margin-top:14px;border:1px solid var(--line);border-radius:16px;padding:17px;background:#fafbf8}.flight-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.flight-form-grid label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}.flight-form-grid input,.flight-form-grid select,.flight-form-grid textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;background:#fff;color:var(--ink)}.flight-form-grid .wide{grid-column:1/-1}.flight-added-by{font-size:11px;color:var(--muted);margin-top:8px}@media(max-width:600px){.flight-form-grid{grid-template-columns:1fr}.flight-form-grid .wide{grid-column:auto}}\n.choice-section{margin:26px 0 8px}.choice-section h3{font:500 27px Georgia,serif;margin:0 0 6px}.choice-intro{color:var(--muted);font-size:13px;margin:0 0 16px}.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.choice-card{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 5px 18px #20332f0a}.choice-card.selected{border:2px solid var(--green)}.choice-photo{height:150px;width:100%;object-fit:cover;display:block}.choice-content{padding:15px}.choice-card h4{font:600 20px Georgia,serif;margin:0 0 8px}.choice-meta{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 12px}.choice-pill{font-size:11px;border-radius:30px;padding:4px 9px;background:var(--green2);color:var(--green);font-weight:650}.choice-details{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;font-size:13px;color:var(--muted)}.choice-details b{display:block;color:var(--ink);font-size:12px}.choice-price{display:flex;align-items:end;justify-content:space-between;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;gap:8px}.choice-price strong{font-size:24px}.choice-price small{display:block;color:var(--muted);font-size:11px}.choice-select{border:0;border-radius:10px;background:var(--green);color:white;padding:10px 13px;font-size:12px;font-weight:700}.choice-warning{font-size:11px;color:#80633b;background:#f7f0e4;padding:8px 10px;border-radius:8px;margin-top:11px}@media(max-width:700px){.choice-grid{grid-template-columns:1fr}.choice-photo{height:180px}}
 
 .rank-trigger{border:1px solid #ffffffa8;background:#ffffff20;color:#fff;border-radius:30px;padding:9px 15px;font-weight:650;backdrop-filter:blur(8px)}
 .rank-trigger:hover{background:#ffffff35}
@@ -323,7 +323,7 @@ function renderDestination(){
  <aside class="sidebox"><div class="eyebrow">Plassering</div><h3>${p.name}</h3><div>${p.flag} ${p.country}</div><div class="mini-map" id="miniMap"></div><p class="muted" style="margin:10px 0 0">Kartdata fra OpenStreetMap.</p>${renderClimate(p.id)}
  <div class="useful-links"><div class="eyebrow">Nyttige linker</div><ul>${linkItems.map(l=>`<li><a href="${l[1]}" target="_blank" rel="noopener noreferrer">${l[0]} ↗</a></li>`).join('')}</ul></div>
  </aside></div>
- <div class="choice-section"><h3>Flyalternativer</h3><p class="choice-intro">Velg flyreise. Hvert alternativ viser flyselskap og om reisen er rutefly eller charter. Pris vises per person; gruppetotal følger antall reisende.</p><div class="choice-grid" id="flightChoices"></div></div>
+ <div class="choice-section"><h3>Flyalternativer</h3><p class="choice-intro">Velg flyreise. Hvert alternativ viser flyselskap og om reisen er rutefly eller charter. Pris vises per person; gruppetotal følger antall reisende.</p><div class="choice-grid" id="flightChoices"></div><div id="flightEntryArea"></div></div>
  <div class="choice-section"><h3>Overnattingssteder</h3><p class="choice-intro">Velg ett sted. Prisene vises per person for hele oppholdet.</p><div class="choice-grid" id="stayChoices"></div></div>
  <div class="choice-section budget-destination"><h3>Familiens budsjett</h3><p class="choice-intro">Velg fly og overnatting over. Prisene legges automatisk inn her. Legg til mat, transport og aktiviteter for å få et mer komplett estimat.</p>
  <div class="panel"><div class="fields">
@@ -337,6 +337,7 @@ function renderDestination(){
  </div>`;
  loadBudgetForDestination(p.id);
  renderChoiceCards(p);
+ loadDestinationFlights(p.id);
  ['people','budgetTarget','flightCost','stayCost','foodCost','otherCost'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{if(id==='people'){updateSelectedCosts(p.id);renderChoiceCards(p);}updateBudget();}));
  updateBudget();
  const map=L.map('miniMap',{scrollWheelZoom:false}).setView(p.coords,10);
@@ -391,6 +392,43 @@ $('adminVotingForm').addEventListener('submit',async e=>{e.preventDefault();$('v
 $('adminItemForm').addEventListener('submit',async e=>{e.preventDefault();$('itemStatus').textContent='Lagrer …';try{const d=await adminCall('admin_save_item',{password:$('adminPasswordItem').value,category:$('itemCategory').value,destination:$('itemDestination').value,title:$('itemTitle').value,details:$('itemDetails').value,price_nok:$('itemPrice').value===''?null:Number($('itemPrice').value),url:$('itemUrl').value||null});$('itemStatus').textContent='Alternativet er lagret.';$('adminPasswordItem').value='';$('itemTitle').value='';$('itemDetails').value='';$('itemPrice').value='';$('itemUrl').value='';await refreshAdminItems();if(familyToken)await loadResults();}catch(err){$('itemStatus').textContent=err.message;}});
 async function refreshAdminItems(){ $('adminListStatus').textContent='Henter …';try{const d=await adminCall('admin_list_items',{password:prompt('Administratorpassord for å hente alternativer:')||''});const items=d.items||[];$('adminItems').innerHTML=items.map(i=>`<div class="admin-row"><span><b>${esc(i.title)}</b><br>${esc(i.category)} · ${i.active?'Aktiv':'Deaktivert'}</span>${i.active?`<button class="btn light" data-deactivate="${i.id}" type="button">Deaktiver</button>`:''}</div>`).join('')||'<p class="muted">Ingen alternativer.</p>';$('adminItems').querySelectorAll('[data-deactivate]').forEach(b=>b.onclick=async()=>{const password=prompt('Administratorpassord for å deaktivere alternativet:');if(!password)return;try{await adminCall('admin_deactivate_item',{password,itemId:b.dataset.deactivate});$('adminListStatus').textContent='Alternativet er deaktivert.';await refreshAdminItems();if(familyToken)await loadResults()}catch(err){$('adminListStatus').textContent=err.message}});$('adminListStatus').textContent='';}catch(err){$('adminListStatus').textContent=err.message;}}
 $('refreshAdminItems').onclick=refreshAdminItems;
+async function loadDestinationFlights(destinationId){
+ const area=$('flightEntryArea');
+ if(!area)return;
+ area.innerHTML='<p class="muted">Henter registrerte flyreiser …</p>';
+ if(!familyToken){area.innerHTML='<p class="muted">Logg inn med familiens PIN for å se og registrere delte flyreiser.</p>';return;}
+ try{
+  const d=await familyApi('flight_options',{},familyToken);
+  const flights=(d.flights||[]).filter(x=>x.destination_id===destinationId);
+  const cards=flights.map(f=>`<article class="choice-card"><div class="choice-content"><div class="eyebrow">Registrert flyreise · ${esc(f.airline)}</div><h4>${esc(f.origin)} → ${esc(f.destination_airport)}</h4><div class="choice-meta"><span class="choice-pill">${new Date(f.outbound_date+'T12:00:00').toLocaleDateString('nb-NO',{day:'numeric',month:'short'})} – ${new Date(f.inbound_date+'T12:00:00').toLocaleDateString('nb-NO',{day:'numeric',month:'short',year:'numeric'})}</span><span class="choice-pill">${esc(f.stops)}</span></div><div class="choice-details"><div><b>Utreise</b>${esc(f.outbound_time||'Ikke oppgitt')}</div><div><b>Retur</b>${esc(f.inbound_time||'Ikke oppgitt')}</div><div><b>Bagasje</b>${esc(f.baggage||'Ikke oppgitt')}</div><div><b>Registrert av</b>${esc(f.created_by_name||'Familiemedlem')}</div></div><div class="choice-price"><div><strong>${nok(Number(f.price_nok))}</strong><small>per person</small></div>${f.booking_url?`<a class="property-link" href="${esc(f.booking_url)}" target="_blank" rel="noopener noreferrer">Bestillingsside ↗</a>`:''}</div>${f.notes?`<div class="choice-warning">${esc(f.notes)}</div>`:''}</div></article>`).join('');
+  area.innerHTML=cards+`<button class="flight-add-tile" type="button" id="showFlightForm"><span class="flight-add-plus">+</span><span class="flight-add-title">Legg til ny flyreise</span></button><div id="flightFormHost"></div>`;
+  $('showFlightForm').onclick=()=>showFlightForm(destinationId);
+ }catch(err){area.innerHTML='<p class="muted">Kunne ikke hente flyreisene: '+esc(err.message)+'</p>';}
+}
+function showFlightForm(destinationId){
+ const host=$('flightFormHost');
+ host.innerHTML=`<form class="flight-form-wrap" id="newFlightForm"><h4 style="font:500 22px Georgia,serif;margin:0 0 12px">Registrer flyreise</h4><div class="flight-form-grid">
+ <div><label>Avreiseflyplass *</label><input name="origin" placeholder="F.eks. Torp (TRF)" required maxlength="120"></div>
+ <div><label>Ankomstflyplass *</label><input name="destinationAirport" placeholder="F.eks. Split (SPU)" required maxlength="120"></div>
+ <div><label>Flyselskap *</label><input name="airline" placeholder="F.eks. SAS" required maxlength="120"></div>
+ <div><label>Pris per person (NOK) *</label><input name="priceNok" type="number" min="0" step="0.01" required></div>
+ <div><label>Utreisedato *</label><input name="outboundDate" type="date" required></div>
+ <div><label>Utreisetid</label><input name="outboundTime" type="text" placeholder="F.eks. 08:30"></div>
+ <div><label>Returdato *</label><input name="inboundDate" type="date" required></div>
+ <div><label>Returtid</label><input name="inboundTime" type="text" placeholder="F.eks. 19:45"></div>
+ <div><label>Mellomlandinger *</label><input name="stops" placeholder="Direkte / 1 mellomlanding" required></div>
+ <div><label>Bagasje</label><input name="baggage" placeholder="F.eks. håndbagasje inkludert"></div>
+ <div class="wide"><label>Lenke til bestillingssiden</label><input name="bookingUrl" type="url" placeholder="https://..."></div>
+ <div class="wide"><label>Kommentar</label><textarea name="notes" rows="2" placeholder="Eventuelle forbehold eller detaljer"></textarea></div>
+ </div><div class="actions"><button class="btn" type="submit">Lagre flyreise</button><button class="btn light" type="button" id="cancelFlightForm">Avbryt</button></div><p class="portal-status" id="flightFormStatus"></p></form>`;
+ $('cancelFlightForm').onclick=()=>{host.innerHTML='';};
+ $('newFlightForm').onsubmit=async e=>{
+  e.preventDefault();const form=e.currentTarget;const v=Object.fromEntries(new FormData(form).entries());
+  $('flightFormStatus').textContent='Lagrer flyreisen …';
+  try{await familyApi('add_flight_option',{destinationId,...v},familyToken);await loadDestinationFlights(destinationId);}
+  catch(err){$('flightFormStatus').textContent=err.message;}
+ };
+}
 fillNames();
 if(familyToken){/* session remains on this device; portal password is requested again when page reloads */}
 </script>
