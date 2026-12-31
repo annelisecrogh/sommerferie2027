@@ -302,7 +302,7 @@ function renderClimate(id){
  const heatEntries=(heatDays[id]||[]).map(entry=>
   '<div class="heat-record"><div class="heat-record-label">'+entry.label+'</div><div class="heat-record-main">'+[2024,2025,2026].map((year,i)=>'<span><strong>'+entry.counts[i]+'</strong><small>'+year+'</small></span>').join('')+'</div><p>Antall dager med dagmaks over 32 °C i perioden 23.–30. juni.</p></div>'
  ).join('');
- const heatHtml='<section class="climate-heat"><div class="eyebrow">Historisk varme · 23.–30. juni 2024–2026</div><h4>Hvor mange dager over 32 °C?</h4>'+heatEntries+'<p class="climate-intro">Beregnet fra ERA5-data. Verdiene representerer et rutenett på ca. 25 km og er ikke lokale stasjonsmålinger.</p></section>';
+ const heatHtml='<section class="climate-heat"><div class="eyebrow">Historisk varme · 23.–30. juni 2024–2026</div><h4>Hvor mange dager over 32 °C?</h4>'+heatEntries+'</section>';
  return '<section class="climate-panel"><div class="eyebrow">Sommerklima</div><h4>Typisk vær i juni–august</h4><p class="climate-intro">Månedsmiddel for temperatur, sjø, regndager og soltimer.</p>'+locations+heatHtml+'</section>';
 }
 function renderDestination(){
