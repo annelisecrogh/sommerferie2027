@@ -376,7 +376,7 @@ function fillNames(){['loginName','adminPinMember'].forEach(id=>$(id).innerHTML=
 function showFamilyLogin(){ $('familyLoggedOut').hidden=false;$('familyLoggedIn').hidden=true; }
 function showFamilySession(){ $('familyLoggedOut').hidden=true;$('familyLoggedIn').hidden=false;$('memberBadge').textContent='Logget inn som '+familyMember; }
 $('portalGateForm').addEventListener('submit',async e=>{e.preventDefault();$('gateStatus').textContent='Kontrollerer passord …';try{await familyApi('portal_login',{password:$('portalPassword').value});document.body.classList.remove('portal-locked');$('portalGate').hidden=true;$('portalPassword').value='';setTimeout(()=>{if(window.overviewMap)window.overviewMap.invalidateSize(true);},180);if(familyToken&&familyMember){showFamilySession();await loadResults()}else showFamilyLogin();}catch(err){$('gateStatus').textContent=err.message;$('portalPassword').value='';}});
-$('familyLoginForm').addEventListener('submit',async e=>{e.preventDefault();const button=$('familyLoginForm').querySelector('button');button.disabled=true;$('loginStatus').textContent='Logger inn …';try{const d=await familyApi('login',{memberName:$('loginName').value,pin:$('loginPin').value});familyToken=d.token;familyMember=d.member;sessionStorage.setItem('familySessionToken',familyToken);sessionStorage.setItem('familyMemberName',familyMember);$('loginPin').value='';showFamilySession();$('loginStatus').textContent='';await loadResults();}catch(err){$('loginStatus').textContent=err.name==='TimeoutError'?'Innloggingen tok for lang tid. Kontroller forbindelsen og prøv igjen.':err.message;}finally{button.disabled=false;}});
+$('familyLoginForm').addEventListener('submit',async e=>{e.preventDefault();const button=$('familyLoginForm').querySelector('button');button.disabled=true;$('loginStatus').textContent='Logger inn …';try{const d=await familyApi('login',{memberName:$('loginName').value,pin:$('loginPin').value});familyToken=d.token;familyMember=d.member;sessionStorage.setItem('familySessionToken',familyToken);sessionStorage.setItem('familyMemberName',familyMember);$('loginPin').value='';showFamilySession();$('loginStatus').textContent='';await loadResults();if(selected)await loadDestinationFlights(selected);}catch(err){$('loginStatus').textContent=err.name==='TimeoutError'?'Innloggingen tok for lang tid. Kontroller forbindelsen og prøv igjen.':err.message;}finally{button.disabled=false;}});
 $('logoutBtn').onclick=async()=>{try{await familyApi('logout',{},familyToken)}catch{}familyToken='';familyMember='';sessionStorage.removeItem('familySessionToken');sessionStorage.removeItem('familyMemberName');familyResults=null;showFamilyLogin();};
 async function loadResults(){try{familyResults=await familyApi('results',{},familyToken);renderRatings();}catch(err){$('ratingItems').textContent=err.message;if(err.message==='Not logged in')$('logoutBtn').click();}}
 function renderRatings(){const {items=[],ratings=[],members=[],votingOpen=false}=familyResults||{};const me=members.find(m=>m.display_name===familyMember);const grouped={};ratings.forEach(r=>(grouped[r.item_id]??=[]).push(r));
@@ -394,14 +394,21 @@ async function loadDestinationFlights(destinationId){
  const area=$('flightEntryArea');
  if(!area)return;
  area.innerHTML='<p class="muted">Henter registrerte flyreiser …</p>';
- if(!familyToken){area.innerHTML='<p class="muted">Logg inn med familiens PIN for å se og registrere delte flyreiser.</p>';return;}
- try{
-  const d=await familyApi('flight_options',{},familyToken);
-  const flights=(d.flights||[]).filter(x=>x.destination_id===destinationId);
-  const cards=flights.map(f=>`<article class="choice-card"><div class="choice-content"><div class="eyebrow">Registrert flyreise · ${esc(f.airline)}</div><h4>${esc(f.origin)} → ${esc(f.destination_airport)}</h4><div class="choice-meta"><span class="choice-pill">${new Date(f.outbound_date+'T12:00:00').toLocaleDateString('nb-NO',{day:'numeric',month:'short'})} – ${new Date(f.inbound_date+'T12:00:00').toLocaleDateString('nb-NO',{day:'numeric',month:'short',year:'numeric'})}</span><span class="choice-pill">${esc(f.stops)}</span></div><div class="choice-details"><div><b>Utreise</b>${esc(f.outbound_time||'Ikke oppgitt')}</div><div><b>Retur</b>${esc(f.inbound_time||'Ikke oppgitt')}</div><div><b>Bagasje</b>${esc(f.baggage||'Ikke oppgitt')}</div><div><b>Registrert av</b>${esc(f.created_by_name||'Familiemedlem')}</div></div><div class="choice-price"><div><strong>${nok(Number(f.price_nok))}</strong><small>per person</small></div>${f.booking_url?`<a class="property-link" href="${esc(f.booking_url)}" target="_blank" rel="noopener noreferrer">Bestillingsside ↗</a>`:''}</div>${f.notes?`<div class="choice-warning">${esc(f.notes)}</div>`:''}</div></article>`).join('');
-  area.innerHTML=cards+`<button class="flight-add-tile" type="button" id="showFlightForm"><span class="flight-add-plus">+</span><span class="flight-add-title">Legg til ny flyreise</span></button><div id="flightFormHost"></div>`;
-  $('showFlightForm').onclick=()=>showFlightForm(destinationId);
- }catch(err){area.innerHTML='<p class="muted">Kunne ikke hente flyreisene: '+esc(err.message)+'</p>';}
+ let cards='';
+ if(familyToken){
+  try{
+   const d=await familyApi('flight_options',{},familyToken);
+   const flights=(d.flights||[]).filter(x=>x.destination_id===destinationId);
+   cards=flights.map(f=>`<article class="choice-card"><div class="choice-content"><div class="eyebrow">Registrert flyreise · ${esc(f.airline)}</div><h4>${esc(f.origin)} → ${esc(f.destination_airport)}</h4><div class="choice-meta"><span class="choice-pill">${new Date(f.outbound_date+'T12:00:00').toLocaleDateString('nb-NO',{day:'numeric',month:'short'})} – ${new Date(f.inbound_date+'T12:00:00').toLocaleDateString('nb-NO',{day:'numeric',month:'short',year:'numeric'})}</span><span class="choice-pill">${esc(f.stops)}</span></div><div class="choice-details"><div><b>Utreise</b>${esc(f.outbound_time||'Ikke oppgitt')}</div><div><b>Retur</b>${esc(f.inbound_time||'Ikke oppgitt')}</div><div><b>Bagasje</b>${esc(f.baggage||'Ikke oppgitt')}</div><div><b>Registrert av</b>${esc(f.created_by_name||'Familiemedlem')}</div></div><div class="choice-price"><div><strong>${nok(Number(f.price_nok))}</strong><small>per person</small></div>${f.booking_url?`<a class="property-link" href="${esc(f.booking_url)}" target="_blank" rel="noopener noreferrer">Bestillingsside ↗</a>`:''}</div>${f.notes?`<div class="choice-warning">${esc(f.notes)}</div>`:''}</div></article>`).join('');
+  }catch(err){cards='<p class="muted">Kunne ikke hente registrerte flyreiser: '+esc(err.message)+'</p>';}
+ }else{
+  cards='<p class="muted">Logg inn med din personlige PIN i Familierangering for å se og lagre delte flyreiser.</p>';
+ }
+ area.innerHTML=cards+`<button class="flight-add-tile" type="button" id="showFlightForm"><span class="flight-add-plus">+</span><span class="flight-add-title">Legg til ny flyreise</span></button><div id="flightFormHost"></div>`;
+ $('showFlightForm').onclick=()=>{
+  if(!familyToken){openFamilyModal();return;}
+  showFlightForm(destinationId);
+ };
 }
 function showFlightForm(destinationId){
  const host=$('flightFormHost');
