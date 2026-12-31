@@ -171,6 +171,19 @@ main{max-width:1440px;padding:56px clamp(18px,5vw,72px) 76px}
 .practical-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.practical-details{display:grid;gap:16px}.practical-grid .sidebox{height:100%}.info-pros .info-copy ul,.info-cons .info-copy ul{padding-left:18px;margin:0;color:var(--muted);font-size:14px;line-height:1.5}.info-pros .info-copy li+li,.info-cons .info-copy li+li{margin-top:5px}.nightlife-copy{border-top:0!important;padding-top:0!important;margin-top:8px!important}
 @media(max-width:760px){.practical-grid{grid-template-columns:1fr}.travel-strip{padding:13px;}.travel-item{padding:3px 10px}.travel-item strong{font-size:15px}}
 @media(max-width:560px){.experience-grid{grid-template-columns:1fr;gap:13px}.travel-strip{grid-template-columns:1fr;gap:9px}.travel-item,.travel-item:first-child{padding:4px 2px;border-right:0;border-bottom:1px solid #dedfd5}.travel-item:nth-child(3){border-bottom:0}.travel-strip .flight-note{margin-top:2px}.destination-section{margin-bottom:30px}}
+
+/* Give the planning sections more breathing room from Flyalternativer downward */
+.dest-body>.choice-section{
+  margin-left:clamp(12px,3.2vw,46px);
+  margin-right:clamp(12px,3.2vw,46px);
+}
+@media(max-width:700px){
+  .dest-body>.choice-section{
+    margin-left:4px;
+    margin-right:4px;
+  }
+}
+
 </style>
 </head>
 <body class="portal-locked">
