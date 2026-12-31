@@ -323,7 +323,7 @@ function renderDestination(){
  <div class="useful-links"><div class="eyebrow">Nyttige linker</div><ul>${linkItems.map(l=>`<li><a href="${l[1]}" target="_blank" rel="noopener noreferrer">${l[0]} ↗</a></li>`).join('')}</ul></div>
  </aside></div>
  <div class="choice-section"><h3>Flyalternativer</h3><p class="choice-intro">Velg flyreise. Hvert alternativ viser flyselskap og om reisen er rutefly eller charter. Pris vises per person; gruppetotal følger antall reisende.</p><div class="choice-grid" id="flightChoices"></div><div id="flightEntryArea"></div></div>
- <div class="choice-section"><h3>Overnattingssteder</h3><p class="choice-intro">Velg ett sted. Prisene vises per person for hele oppholdet.</p><div class="choice-grid" id="stayChoices"></div></div>
+ <div class="choice-section"><h3>Overnattingssteder</h3><p class="choice-intro">Velg ett sted. Prisene vises per person for hele oppholdet.</p><div class="choice-grid" id="stayChoices"></div><div id="accommodationEntryArea"></div></div>
  <div class="choice-section budget-destination"><h3>Familiens budsjett</h3><p class="choice-intro">Velg fly og overnatting over. Prisene legges automatisk inn her. Legg til mat, transport og aktiviteter for å få et mer komplett estimat.</p>
  <div class="panel"><div class="fields">
  <div class="field"><label for="people">Antall reisende</label><input id="people" type="number" min="1" value="9"></div>
@@ -337,6 +337,7 @@ function renderDestination(){
  loadBudgetForDestination(p.id);
  renderChoiceCards(p);
  loadDestinationFlights(p.id);
+ loadDestinationAccommodations(p.id);
  ['people','budgetTarget','flightCost','stayCost','foodCost','otherCost'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{if(id==='people'){updateSelectedCosts(p.id);renderChoiceCards(p);}updateBudget();}));
  updateBudget();
  const map=L.map('miniMap',{scrollWheelZoom:false}).setView(p.coords,10);
@@ -376,7 +377,7 @@ function fillNames(){['loginName','adminPinMember'].forEach(id=>$(id).innerHTML=
 function showFamilyLogin(){ $('familyLoggedOut').hidden=false;$('familyLoggedIn').hidden=true; }
 function showFamilySession(){ $('familyLoggedOut').hidden=true;$('familyLoggedIn').hidden=false;$('memberBadge').textContent='Logget inn som '+familyMember; }
 $('portalGateForm').addEventListener('submit',async e=>{e.preventDefault();$('gateStatus').textContent='Kontrollerer passord …';try{await familyApi('portal_login',{password:$('portalPassword').value});document.body.classList.remove('portal-locked');$('portalGate').hidden=true;$('portalPassword').value='';setTimeout(()=>{if(window.overviewMap)window.overviewMap.invalidateSize(true);},180);if(familyToken&&familyMember){showFamilySession();await loadResults()}else showFamilyLogin();}catch(err){$('gateStatus').textContent=err.message;$('portalPassword').value='';}});
-$('familyLoginForm').addEventListener('submit',async e=>{e.preventDefault();const button=$('familyLoginForm').querySelector('button');button.disabled=true;$('loginStatus').textContent='Logger inn …';try{const d=await familyApi('login',{memberName:$('loginName').value,pin:$('loginPin').value});familyToken=d.token;familyMember=d.member;sessionStorage.setItem('familySessionToken',familyToken);sessionStorage.setItem('familyMemberName',familyMember);$('loginPin').value='';showFamilySession();$('loginStatus').textContent='';await loadResults();if(selected)await loadDestinationFlights(selected);}catch(err){$('loginStatus').textContent=err.name==='TimeoutError'?'Innloggingen tok for lang tid. Kontroller forbindelsen og prøv igjen.':err.message;}finally{button.disabled=false;}});
+$('familyLoginForm').addEventListener('submit',async e=>{e.preventDefault();const button=$('familyLoginForm').querySelector('button');button.disabled=true;$('loginStatus').textContent='Logger inn …';try{const d=await familyApi('login',{memberName:$('loginName').value,pin:$('loginPin').value});familyToken=d.token;familyMember=d.member;sessionStorage.setItem('familySessionToken',familyToken);sessionStorage.setItem('familyMemberName',familyMember);$('loginPin').value='';showFamilySession();$('loginStatus').textContent='';await loadResults();if(selected)await loadDestinationFlights(selected);if(selected)await loadDestinationAccommodations(selected);}catch(err){$('loginStatus').textContent=err.name==='TimeoutError'?'Innloggingen tok for lang tid. Kontroller forbindelsen og prøv igjen.':err.message;}finally{button.disabled=false;}});
 $('logoutBtn').onclick=async()=>{try{await familyApi('logout',{},familyToken)}catch{}familyToken='';familyMember='';sessionStorage.removeItem('familySessionToken');sessionStorage.removeItem('familyMemberName');familyResults=null;showFamilyLogin();};
 async function loadResults(){try{familyResults=await familyApi('results',{},familyToken);renderRatings();}catch(err){$('ratingItems').textContent=err.message;if(err.message==='Not logged in')$('logoutBtn').click();}}
 function renderRatings(){const {items=[],ratings=[],members=[],votingOpen=false}=familyResults||{};const me=members.find(m=>m.display_name===familyMember);const grouped={};ratings.forEach(r=>(grouped[r.item_id]??=[]).push(r));
@@ -408,6 +409,49 @@ async function loadDestinationFlights(destinationId){
  $('showFlightForm').onclick=()=>{
   if(!familyToken){openFamilyModal();return;}
   showFlightForm(destinationId);
+ };
+}
+async function loadDestinationAccommodations(destinationId){
+ const area=$('accommodationEntryArea');
+ if(!area)return;
+ area.innerHTML='<p class="muted">Henter registrerte overnattingssteder …</p>';
+ let cards='';
+ if(familyToken){
+  try{
+   const d=await familyApi('accommodation_options',{},familyToken);
+   const stays=(d.accommodations||[]).filter(x=>x.destination_id===destinationId);
+   cards=stays.map(a=>`<article class="choice-card"><div class="choice-content"><div class="eyebrow">Familiens registrerte overnattingssted</div><h4>${esc(a.property_name)}</h4><div class="choice-meta"><span class="choice-pill">${esc(a.location||'Beliggenhet ikke oppgitt')}</span><span class="choice-pill">${Number(a.nights)} netter</span></div><div class="choice-details"><div><b>Soverom</b>${a.bedrooms??'Ikke oppgitt'}</div><div><b>Bad</b>${a.bathrooms??'Ikke oppgitt'}</div><div><b>Avstand til strand</b>${esc(a.distance_to_beach||'Ikke oppgitt')}</div><div><b>Basseng</b>${esc(a.pool||'Ikke oppgitt')}</div><div><b>Måltider</b>${esc(a.meals||'Ikke oppgitt')}</div><div><b>Pris per person*</b>${nok(Number(a.total_price_nok)/Math.max(1,Number($('people')?.value)||9))}</div></div><div class="choice-price"><div><strong>${nok(Number(a.total_price_nok))}</strong><small>totalpris for ${Number(a.nights)} netter</small></div>${a.booking_url?`<a class="property-link" href="${esc(a.booking_url)}" target="_blank" rel="noopener noreferrer">Se bestillingsside ↗</a>`:''}</div>${a.notes?`<div class="choice-warning">${esc(a.notes)}</div>`:''}<div class="choice-status">* Fordelt på antall reisende i budsjettfeltet.</div></div></article>`).join('');
+  }catch(err){cards='<p class="muted">Kunne ikke hente registrerte overnattingssteder: '+esc(err.message)+'</p>';}
+ }else{
+  cards='<p class="muted">Logg inn med din personlige PIN i Familierangering for å se og lagre delte overnattingssteder.</p>';
+ }
+ area.innerHTML=cards+`<button class="flight-add-tile" type="button" id="showAccommodationForm"><span class="flight-add-plus">+</span><span class="flight-add-title">Legg til nytt overnattingssted</span></button><div id="accommodationFormHost"></div>`;
+ $('showAccommodationForm').onclick=()=>{
+  if(!familyToken){openFamilyModal();return;}
+  showAccommodationForm(destinationId);
+ };
+}
+function showAccommodationForm(destinationId){
+ const host=$('accommodationFormHost');
+ host.innerHTML=`<form class="flight-form-wrap" id="newAccommodationForm"><h4 style="font:500 22px Georgia,serif;margin:0 0 12px">Registrer overnattingssted</h4><div class="flight-form-grid">
+ <div><label>Navn på overnattingssted *</label><input name="propertyName" placeholder="F.eks. Villa Mare" required maxlength="200"></div>
+ <div><label>Område / beliggenhet</label><input name="location" placeholder="F.eks. Duće, nær Omiš" maxlength="200"></div>
+ <div><label>Totalpris for oppholdet (NOK) *</label><input name="totalPriceNok" type="number" min="0" step="1" required></div>
+ <div><label>Antall netter *</label><input name="nights" type="number" min="1" max="60" value="7" required></div>
+ <div><label>Antall soverom</label><input name="bedrooms" type="number" min="1" max="30"></div>
+ <div><label>Antall bad</label><input name="bathrooms" type="number" min="0.5" max="30" step="0.5"></div>
+ <div><label>Avstand til strand</label><input name="distanceToBeach" placeholder="F.eks. 300 meter"></div>
+ <div><label>Basseng</label><input name="pool" placeholder="F.eks. Privat basseng / nei"></div>
+ <div><label>Måltider</label><input name="meals" placeholder="F.eks. Selvhushold"></div>
+ <div class="wide"><label>Lenke til bestillingssiden</label><input name="bookingUrl" type="url" placeholder="https://..."></div>
+ <div class="wide"><label>Kommentar</label><textarea name="notes" rows="2" placeholder="Romfordeling, fasiliteter eller andre detaljer"></textarea></div>
+ </div><div class="actions"><button class="btn" type="submit">Lagre overnattingssted</button><button class="btn light" type="button" id="cancelAccommodationForm">Avbryt</button></div><p class="portal-status" id="accommodationFormStatus"></p></form>`;
+ $('cancelAccommodationForm').onclick=()=>{host.innerHTML='';};
+ $('newAccommodationForm').onsubmit=async e=>{
+  e.preventDefault();const form=e.currentTarget;const v=Object.fromEntries(new FormData(form).entries());
+  $('accommodationFormStatus').textContent='Lagrer overnattingssted …';
+  try{await familyApi('add_accommodation_option',{destinationId,...v},familyToken);await loadDestinationAccommodations(destinationId);}
+  catch(err){$('accommodationFormStatus').textContent=err.message;}
  };
 }
 function showFlightForm(destinationId){
