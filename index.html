@@ -400,7 +400,7 @@ async function loadDestinationFlights(destinationId){
   try{
    const d=await familyApi('flight_options',{},familyToken);
    const flights=(d.flights||[]).filter(x=>x.destination_id===destinationId);
-   cards=flights.map(f=>`<article class="choice-card"><div class="choice-content"><div class="eyebrow">Registrert flyreise · ${esc(f.airline)}</div><h4>${esc(f.origin)} → ${esc(f.destination_airport)}</h4><div class="choice-meta"><span class="choice-pill">${new Date(f.outbound_date+'T12:00:00').toLocaleDateString('nb-NO',{day:'numeric',month:'short'})} – ${new Date(f.inbound_date+'T12:00:00').toLocaleDateString('nb-NO',{day:'numeric',month:'short',year:'numeric'})}</span><span class="choice-pill">${esc(f.stops)}</span></div><div class="choice-details"><div><b>Utreise</b>${esc(f.outbound_time||'Ikke oppgitt')}</div><div><b>Retur</b>${esc(f.inbound_time||'Ikke oppgitt')}</div><div><b>Bagasje</b>${esc(f.baggage||'Ikke oppgitt')}</div><div><b>Registrert av</b>${esc(f.created_by_name||'Familiemedlem')}</div></div><div class="choice-price"><div><strong>${nok(Number(f.price_nok))}</strong><small>per person</small></div>${f.booking_url?`<a class="property-link" href="${esc(f.booking_url)}" target="_blank" rel="noopener noreferrer">Bestillingsside ↗</a>`:''}</div>${f.notes?`<div class="choice-warning">${esc(f.notes)}</div>`:''}</div></article>`).join('');
+   cards=flights.map(f=>`<article class="choice-card"><div class="choice-content"><div class="eyebrow">Registrert flyreise · ${esc(f.airline)}</div><h4>${esc(f.origin)} → ${esc(f.destination_airport)}</h4><div class="choice-meta"><span class="choice-pill">${new Date(f.outbound_date+'T12:00:00').toLocaleDateString('nb-NO',{day:'numeric',month:'short'})} – ${new Date(f.inbound_date+'T12:00:00').toLocaleDateString('nb-NO',{day:'numeric',month:'short',year:'numeric'})}</span><span class="choice-pill">${esc(f.stops)}</span></div><div class="choice-details"><div><b>Utreise</b>${esc(f.outbound_time||'Ikke oppgitt')}</div><div><b>Retur</b>${esc(f.inbound_time||'Ikke oppgitt')}</div><div><b>Bagasje</b>${esc(f.baggage||'Ikke oppgitt')}</div><div><b>Registrert av</b>${esc(f.created_by_name||'Familiemedlem')}</div></div><div class="choice-price"><div><strong>${nok(Number(f.price_nok))}</strong><small>per person</small></div>${f.booking_url?`<a class="property-link" href="${esc(f.booking_url)}" target="_blank" rel="noopener noreferrer">Bestillingsside ↗</a>`:''}</div>${f.notes?`<div class="choice-warning">${esc(f.notes)}</div>`:''}<button class="btn light" type="button" onclick="editFlightOption('${f.id}')">Rediger flyreise</button></div></article>`).join('');
   }catch(err){cards='<p class="muted">Kunne ikke hente registrerte flyreiser: '+esc(err.message)+'</p>';}
  }else{
   cards='<p class="muted">Logg inn med din personlige PIN i Familierangering for å se og lagre delte flyreiser.</p>';
@@ -420,7 +420,7 @@ async function loadDestinationAccommodations(destinationId){
   try{
    const d=await familyApi('accommodation_options',{},familyToken);
    const stays=(d.accommodations||[]).filter(x=>x.destination_id===destinationId);
-   cards=stays.map(a=>`<article class="choice-card"><div class="choice-content"><div class="eyebrow">Familiens registrerte overnattingssted</div><h4>${esc(a.property_name)}</h4><div class="choice-meta"><span class="choice-pill">${esc(a.location||'Beliggenhet ikke oppgitt')}</span><span class="choice-pill">${Number(a.nights)} netter</span></div><div class="choice-details"><div><b>Soverom</b>${a.bedrooms??'Ikke oppgitt'}</div><div><b>Bad</b>${a.bathrooms??'Ikke oppgitt'}</div><div><b>Avstand til strand</b>${esc(a.distance_to_beach||'Ikke oppgitt')}</div><div><b>Basseng</b>${esc(a.pool||'Ikke oppgitt')}</div><div><b>Måltider</b>${esc(a.meals||'Ikke oppgitt')}</div><div><b>Pris per person*</b>${nok(Number(a.total_price_nok)/Math.max(1,Number($('people')?.value)||9))}</div></div><div class="choice-price"><div><strong>${nok(Number(a.total_price_nok))}</strong><small>totalpris for ${Number(a.nights)} netter</small></div>${a.booking_url?`<a class="property-link" href="${esc(a.booking_url)}" target="_blank" rel="noopener noreferrer">Se bestillingsside ↗</a>`:''}</div>${a.notes?`<div class="choice-warning">${esc(a.notes)}</div>`:''}<div class="choice-status">* Fordelt på antall reisende i budsjettfeltet.</div></div></article>`).join('');
+   cards=stays.map(a=>`<article class="choice-card"><div class="choice-content"><div class="eyebrow">Familiens registrerte overnattingssted</div><h4>${esc(a.property_name)}</h4><div class="choice-meta"><span class="choice-pill">${esc(a.location||'Beliggenhet ikke oppgitt')}</span><span class="choice-pill">${Number(a.nights)} netter</span></div><div class="choice-details"><div><b>Soverom</b>${a.bedrooms??'Ikke oppgitt'}</div><div><b>Bad</b>${a.bathrooms??'Ikke oppgitt'}</div><div><b>Avstand til strand</b>${esc(a.distance_to_beach||'Ikke oppgitt')}</div><div><b>Basseng</b>${esc(a.pool||'Ikke oppgitt')}</div><div><b>Måltider</b>${esc(a.meals||'Ikke oppgitt')}</div><div><b>Pris per person*</b>${nok(Number(a.total_price_nok)/Math.max(1,Number($('people')?.value)||9))}</div></div><div class="choice-price"><div><strong>${nok(Number(a.total_price_nok))}</strong><small>totalpris for ${Number(a.nights)} netter</small></div>${a.booking_url?`<a class="property-link" href="${esc(a.booking_url)}" target="_blank" rel="noopener noreferrer">Se bestillingsside ↗</a>`:''}</div>${a.notes?`<div class="choice-warning">${esc(a.notes)}</div>`:''}<div class="choice-status">* Fordelt på antall reisende i budsjettfeltet.</div><button class="btn light" type="button" onclick="editAccommodationOption('${a.id}')">Rediger overnattingssted</button></div></article>`).join('');
   }catch(err){cards='<p class="muted">Kunne ikke hente registrerte overnattingssteder: '+esc(err.message)+'</p>';}
  }else{
   cards='<p class="muted">Logg inn med din personlige PIN i Familierangering for å se og lagre delte overnattingssteder.</p>';
@@ -431,53 +431,60 @@ async function loadDestinationAccommodations(destinationId){
   showAccommodationForm(destinationId);
  };
 }
-function showAccommodationForm(destinationId){
+
+function setEntryFormValues(form,values){
+ Object.keys(values).forEach(function(key){const el=form.elements.namedItem(key);if(el)el.value=values[key]??'';});
+}
+async function editFlightOption(id){
+ try{const d=await familyApi('flight_options',{},familyToken);const item=(d.flights||[]).find(x=>x.id===id);if(!item)throw new Error('Fant ikke flyreisen.');showFlightForm(item.destination_id,item);}
+ catch(err){alert(err.message);}
+}
+async function editAccommodationOption(id){
+ try{const d=await familyApi('accommodation_options',{},familyToken);const item=(d.accommodations||[]).find(x=>x.id===id);if(!item)throw new Error('Fant ikke overnattingsstedet.');showAccommodationForm(item.destination_id,item);}
+ catch(err){alert(err.message);}
+}
+function showAccommodationForm(destinationId,item=null){
  const host=$('accommodationFormHost');
- host.innerHTML=`<form class="flight-form-wrap" id="newAccommodationForm"><h4 style="font:500 22px Georgia,serif;margin:0 0 12px">Registrer overnattingssted</h4><div class="flight-form-grid">
- <div><label>Navn på overnattingssted *</label><input name="propertyName" placeholder="F.eks. Villa Mare" required maxlength="200"></div>
- <div><label>Område / beliggenhet</label><input name="location" placeholder="F.eks. Duće, nær Omiš" maxlength="200"></div>
- <div><label>Totalpris for oppholdet (NOK) *</label><input name="totalPriceNok" type="number" min="0" step="1" required></div>
- <div><label>Antall netter *</label><input name="nights" type="number" min="1" max="60" value="7" required></div>
- <div><label>Antall soverom</label><input name="bedrooms" type="number" min="1" max="30"></div>
- <div><label>Antall bad</label><input name="bathrooms" type="number" min="0.5" max="30" step="0.5"></div>
- <div><label>Avstand til strand</label><input name="distanceToBeach" placeholder="F.eks. 300 meter"></div>
- <div><label>Basseng</label><input name="pool" placeholder="F.eks. Privat basseng / nei"></div>
- <div><label>Måltider</label><input name="meals" placeholder="F.eks. Selvhushold"></div>
- <div class="wide"><label>Lenke til bestillingssiden</label><input name="bookingUrl" type="url" placeholder="https://..."></div>
- <div class="wide"><label>Kommentar</label><textarea name="notes" rows="2" placeholder="Romfordeling, fasiliteter eller andre detaljer"></textarea></div>
- </div><div class="actions"><button class="btn" type="submit">Lagre overnattingssted</button><button class="btn light" type="button" id="cancelAccommodationForm">Avbryt</button></div><p class="portal-status" id="accommodationFormStatus"></p></form>`;
+ host.innerHTML='<form class="flight-form-wrap" id="newAccommodationForm"><h4>'+(item?'Rediger overnattingssted':'Registrer overnattingssted')+'</h4><div class="flight-form-grid">'+
+ '<div><label>Navn på overnattingssted *</label><input name="propertyName" required maxlength="200"></div>'+
+ '<div><label>Område / beliggenhet</label><input name="location"></div>'+
+ '<div><label>Totalpris for oppholdet (NOK) *</label><input name="totalPriceNok" type="number" min="0" step="1" required></div>'+
+ '<div><label>Antall netter *</label><input name="nights" type="number" min="1" max="60" value="7" required></div>'+
+ '<div><label>Antall soverom</label><input name="bedrooms" type="number" min="1" max="30"></div>'+
+ '<div><label>Antall bad</label><input name="bathrooms" type="number" min="0.5" max="30" step="0.5"></div>'+
+ '<div><label>Avstand til strand</label><input name="distanceToBeach"></div>'+
+ '<div><label>Basseng</label><input name="pool"></div>'+
+ '<div><label>Måltider</label><input name="meals"></div>'+
+ '<div class="wide"><label>Lenke til bestillingssiden</label><input name="bookingUrl" type="url"></div>'+
+ '<div class="wide"><label>Kommentar</label><textarea name="notes" rows="2"></textarea></div>'+
+ '</div><div class="actions"><button class="btn" type="submit">'+(item?'Lagre endringer':'Lagre overnattingssted')+'</button><button class="btn light" type="button" id="cancelAccommodationForm">Avbryt</button></div><p class="portal-status" id="accommodationFormStatus"></p></form>';
+ const form=$('newAccommodationForm');
+ if(item)setEntryFormValues(form,{propertyName:item.property_name,location:item.location,totalPriceNok:item.total_price_nok,nights:item.nights,bedrooms:item.bedrooms,bathrooms:item.bathrooms,distanceToBeach:item.distance_to_beach,pool:item.pool,meals:item.meals,bookingUrl:item.booking_url,notes:item.notes});
  $('cancelAccommodationForm').onclick=()=>{host.innerHTML='';};
- $('newAccommodationForm').onsubmit=async e=>{
-  e.preventDefault();const form=e.currentTarget;const v=Object.fromEntries(new FormData(form).entries());
-  $('accommodationFormStatus').textContent='Lagrer overnattingssted …';
-  try{await familyApi('add_accommodation_option',{destinationId,...v},familyToken);await loadDestinationAccommodations(destinationId);}
-  catch(err){$('accommodationFormStatus').textContent=err.message;}
- };
+ form.onsubmit=async function(e){e.preventDefault();const v=Object.fromEntries(new FormData(form).entries());$('accommodationFormStatus').textContent='Lagrer …';try{await familyApi(item?'update_accommodation_option':'add_accommodation_option',{destinationId,...v,...(item?{id:item.id}:{})},familyToken);await loadDestinationAccommodations(destinationId);}catch(err){$('accommodationFormStatus').textContent=err.message;}};
 }
-function showFlightForm(destinationId){
+function showFlightForm(destinationId,item=null){
  const host=$('flightFormHost');
- host.innerHTML=`<form class="flight-form-wrap" id="newFlightForm"><h4 style="font:500 22px Georgia,serif;margin:0 0 12px">Registrer flyreise</h4><div class="flight-form-grid">
- <div><label>Avreiseflyplass *</label><input name="origin" placeholder="F.eks. Torp (TRF)" required maxlength="120"></div>
- <div><label>Ankomstflyplass *</label><input name="destinationAirport" placeholder="F.eks. Split (SPU)" required maxlength="120"></div>
- <div><label>Flyselskap *</label><input name="airline" placeholder="F.eks. SAS" required maxlength="120"></div>
- <div><label>Pris per person (NOK) *</label><input name="priceNok" type="number" min="0" step="0.01" required></div>
- <div><label>Utreisedato *</label><input name="outboundDate" type="date" required></div>
- <div><label>Utreisetid</label><input name="outboundTime" type="text" placeholder="F.eks. 08:30"></div>
- <div><label>Returdato *</label><input name="inboundDate" type="date" required></div>
- <div><label>Returtid</label><input name="inboundTime" type="text" placeholder="F.eks. 19:45"></div>
- <div><label>Mellomlandinger *</label><input name="stops" placeholder="Direkte / 1 mellomlanding" required></div>
- <div><label>Bagasje</label><input name="baggage" placeholder="F.eks. håndbagasje inkludert"></div>
- <div class="wide"><label>Lenke til bestillingssiden</label><input name="bookingUrl" type="url" placeholder="https://..."></div>
- <div class="wide"><label>Kommentar</label><textarea name="notes" rows="2" placeholder="Eventuelle forbehold eller detaljer"></textarea></div>
- </div><div class="actions"><button class="btn" type="submit">Lagre flyreise</button><button class="btn light" type="button" id="cancelFlightForm">Avbryt</button></div><p class="portal-status" id="flightFormStatus"></p></form>`;
+ host.innerHTML='<form class="flight-form-wrap" id="newFlightForm"><h4>'+(item?'Rediger flyreise':'Registrer flyreise')+'</h4><div class="flight-form-grid">'+
+ '<div><label>Avreiseflyplass *</label><input name="origin" required maxlength="120"></div>'+
+ '<div><label>Ankomstflyplass *</label><input name="destinationAirport" required maxlength="120"></div>'+
+ '<div><label>Flyselskap *</label><input name="airline" required maxlength="120"></div>'+
+ '<div><label>Pris per person (NOK) *</label><input name="priceNok" type="number" min="0" step="0.01" required></div>'+
+ '<div><label>Utreisedato *</label><input name="outboundDate" type="date" required></div>'+
+ '<div><label>Utreisetid</label><input name="outboundTime"></div>'+
+ '<div><label>Returdato *</label><input name="inboundDate" type="date" required></div>'+
+ '<div><label>Returtid</label><input name="inboundTime"></div>'+
+ '<div><label>Mellomlandinger *</label><input name="stops" required></div>'+
+ '<div><label>Bagasje</label><input name="baggage"></div>'+
+ '<div class="wide"><label>Lenke til bestillingssiden</label><input name="bookingUrl" type="url"></div>'+
+ '<div class="wide"><label>Kommentar</label><textarea name="notes" rows="2"></textarea></div>'+
+ '</div><div class="actions"><button class="btn" type="submit">'+(item?'Lagre endringer':'Lagre flyreise')+'</button><button class="btn light" type="button" id="cancelFlightForm">Avbryt</button></div><p class="portal-status" id="flightFormStatus"></p></form>';
+ const form=$('newFlightForm');
+ if(item)setEntryFormValues(form,{origin:item.origin,destinationAirport:item.destination_airport,airline:item.airline,priceNok:item.price_nok,outboundDate:item.outbound_date,outboundTime:item.outbound_time,inboundDate:item.inbound_date,inboundTime:item.inbound_time,stops:item.stops,baggage:item.baggage,bookingUrl:item.booking_url,notes:item.notes});
  $('cancelFlightForm').onclick=()=>{host.innerHTML='';};
- $('newFlightForm').onsubmit=async e=>{
-  e.preventDefault();const form=e.currentTarget;const v=Object.fromEntries(new FormData(form).entries());
-  $('flightFormStatus').textContent='Lagrer flyreisen …';
-  try{await familyApi('add_flight_option',{destinationId,...v},familyToken);await loadDestinationFlights(destinationId);}
-  catch(err){$('flightFormStatus').textContent=err.message;}
- };
+ form.onsubmit=async function(e){e.preventDefault();const v=Object.fromEntries(new FormData(form).entries());$('flightFormStatus').textContent='Lagrer …';try{await familyApi(item?'update_flight_option':'add_flight_option',{destinationId,...v,...(item?{id:item.id}:{})},familyToken);await loadDestinationFlights(destinationId);}catch(err){$('flightFormStatus').textContent=err.message;}};
 }
+
 fillNames();
 if(familyToken){/* session remains on this device; portal password is requested again when page reloads */}
 </script>
